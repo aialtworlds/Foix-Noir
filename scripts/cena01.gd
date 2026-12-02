@@ -679,124 +679,82 @@ func light(pos: Vector3, c: Color, energy: float, rng: float, shadow := false) -
 	return l
 
 
-func wall_x(z: float, x0: float, x1: float, gaps: Array, mat: Material) -> void:
-	var cuts := [x0]
-	for g in gaps:
-		cuts.append(g[0])
-		cuts.append(g[1])
-	cuts.append(x1)
-	for i in range(0, cuts.size(), 2):
-		var a: float = cuts[i]
-		var b: float = cuts[i + 1]
-		if b - a > 0.01:
-			box(Vector3(b - a, H, WALL_T), Vector3((a + b) / 2.0, H / 2.0, z), mat)
-	for g in gaps:
-		box(Vector3(g[1] - g[0], H - 2.3, WALL_T), Vector3((g[0] + g[1]) / 2.0, 2.3 + (H - 2.3) / 2.0, z), mat)
-
-
-func wall_z(x: float, z0: float, z1: float, gaps: Array, mat: Material) -> void:
-	var cuts := [z0]
-	for g in gaps:
-		cuts.append(g[0])
-		cuts.append(g[1])
-	cuts.append(z1)
-	for i in range(0, cuts.size(), 2):
-		var a: float = cuts[i]
-		var b: float = cuts[i + 1]
-		if b - a > 0.01:
-			box(Vector3(WALL_T, H, b - a), Vector3(x, H / 2.0, (a + b) / 2.0), mat)
-	for g in gaps:
-		box(Vector3(WALL_T, H - 2.3, g[1] - g[0]), Vector3(x, 2.3 + (H - 2.3) / 2.0, (g[0] + g[1]) / 2.0), mat)
+func col(size: Vector3, pos: Vector3) -> void:
+	var sb := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = size
+	cs.shape = sh
+	sb.add_child(cs)
+	sb.position = pos
+	add_child(sb)
 
 
 func _level() -> void:
-	var wood := m(Color(0.16, 0.09, 0.06), 0.55)
-	var tile := m(Color(0.55, 0.56, 0.6), 0.3)
-	var marble := m(Color(0.42, 0.40, 0.38), 0.25)
-	var stone := m(Color(0.16, 0.17, 0.19), 0.15)
-	var suite_w := m(Color(0.20, 0.10, 0.12))
-	var sala_w := m(Color(0.13, 0.16, 0.16))
-	var office_w := m(Color(0.17, 0.12, 0.08))
-	var hall_w := m(Color(0.30, 0.29, 0.27))
-	var bath_w := m(Color(0.45, 0.47, 0.5), 0.4)
-	# pisos
-	box(Vector3(8, 0.1, 7), Vector3(4, -0.05, 3.5), wood)
-	box(Vector3(3, 0.1, 4), Vector3(9.5, -0.05, 2), tile)
-	box(Vector3(14, 0.1, 10), Vector3(7, -0.05, 12), wood)
-	box(Vector3(6, 0.1, 5), Vector3(17, -0.05, 9.5), wood)
-	box(Vector3(6, 0.1, 5), Vector3(17, -0.05, 14.5), marble)
-	box(Vector3(14, 0.1, 3), Vector3(7, -0.05, 18.5), stone)
-	# teto
-	box(Vector3(20.3, 0.1, 17.3), Vector3(10, H + 0.05, 8.5), m(Color(0.08, 0.08, 0.09)), false)
-	# suíte e banheiro
-	wall_x(0.0, 0.0, 11.0, [], suite_w)
-	wall_z(0.0, 0.0, 7.0, [], suite_w)
-	wall_z(8.0, 0.0, 7.0, [[1.2, 2.3]], suite_w)
-	wall_z(11.0, 0.0, 4.0, [], bath_w)
-	wall_x(4.0, 8.0, 11.0, [], bath_w)
-	wall_x(7.0, 0.0, 14.0, [[3.0, 4.3]], sala_w)
-	# sala
-	wall_z(0.0, 7.0, 17.0, [], sala_w)
-	wall_z(14.0, 7.0, 17.0, [[8.6, 9.8], [14.0, 15.2]], sala_w)
-	# vidraça da sala para a sacada (porta de correr aberta)
-	var g := glass()
-	box(Vector3(6.0, H, 0.05), Vector3(3.0, H / 2.0, 17.0), g)
-	box(Vector3(6.4, H, 0.05), Vector3(10.8, H / 2.0, 17.0), g)
-	for x in [0.0, 6.0, 7.6, 14.0]:
-		box(Vector3(0.08, H, 0.08), Vector3(x, H / 2.0, 17.0), m(Color(0.05, 0.05, 0.05), 0.3, 0.8))
-	# escritório e hall
-	wall_x(7.0, 14.0, 20.0, [], office_w)
-	wall_z(20.0, 7.0, 17.0, [], hall_w)
-	wall_x(12.0, 14.0, 20.0, [], office_w)
-	wall_x(17.0, 14.0, 20.0, [], hall_w)
-	# sacada: parapeito de vidro
-	var rail := m(Color(0.05, 0.05, 0.05), 0.3, 0.8)
-	box(Vector3(14, 1.05, 0.05), Vector3(7, 0.525, 20.0), g)
-	box(Vector3(0.05, 1.05, 3), Vector3(0.0, 0.525, 18.5), g)
-	box(Vector3(0.05, 1.05, 3), Vector3(14.0, 0.525, 18.5), g)
-	box(Vector3(14, 0.05, 0.08), Vector3(7, 1.07, 20.0), rail, false)
-	box(Vector3(0.08, 0.05, 3), Vector3(0.0, 1.07, 18.5), rail, false)
+	# Colisões a partir da mesma planta que o Blender usa (data/cena01_layout.json).
+	var lay: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/cena01_layout.json"))
+	var h: float = lay["H"]
+	var t: float = lay["T"]
+	for fl in lay["floors"]:
+		var r: Array = fl["rect"]
+		col(Vector3(r[2] - r[0], 0.1, r[3] - r[1]), Vector3((r[0] + r[2]) / 2.0, -0.05, (r[1] + r[3]) / 2.0))
+	for w in lay["walls"]:
+		var cuts := [float(w["from"])]
+		for g in w["gaps"]:
+			cuts.append(float(g[0]))
+			cuts.append(float(g[1]))
+		cuts.append(float(w["to"]))
+		var pieces := []
+		for i in range(0, cuts.size(), 2):
+			if cuts[i + 1] - cuts[i] > 0.01:
+				pieces.append([cuts[i], cuts[i + 1], 0.0, h])
+		for g in w["gaps"]:
+			if g[2] == "janela":
+				pieces.append([g[0], g[1], 0.0, 0.7])
+				pieces.append([g[0], g[1], 2.6, h])
+			else:
+				pieces.append([g[0], g[1], 2.3, h])
+		for pc in pieces:
+			_wall_col(w["axis"], float(w["at"]), pc[0], pc[1], pc[2], pc[3], t)
+	for g in lay["glass"]:
+		_wall_col(g["axis"], float(g["at"]), g["from"], g["to"], 0.0, g["h"], 0.05)
+	for c in lay["colliders"]:
+		col(Vector3(c["s"][0], c["s"][1], c["s"][2]), Vector3(c["c"][0], c["c"][1], c["c"][2]))
+	# visual: apartamento modelado no Blender (art/blender/apartamento.py)
+	var apt: Node3D = load("res://assets/models/apartamento.glb").instantiate()
+	add_child(apt)
+	sheet_blood = apt.find_child("Mancha", true, false)
+	bag = apt.find_child("Bolsa", true, false)
+	lip_glass = apt.find_child("TacaBatom", true, false)
 	# luzes
-	light(Vector3(2.6, 0.95, 0.45), Color(1.0, 0.68, 0.42), 1.3, 5.5, true)
-	light(Vector3(5.5, 0.95, 0.45), Color(1.0, 0.68, 0.42), 0.6, 4.0)
+	light(Vector3(2.6, 0.98, 0.45), Color(1.0, 0.68, 0.42), 1.3, 5.5, true)
+	light(Vector3(5.4, 0.98, 0.45), Color(1.0, 0.68, 0.42), 0.6, 4.0)
 	light(Vector3(9.5, 2.7, 2.0), Color(0.75, 0.85, 1.0), 0.8, 4.5)
-	light(Vector3(1.0, 1.7, 8.0), Color(1.0, 0.7, 0.45), 1.4, 7.5, true)
-	light(Vector3(12.6, 1.5, 15.8), Color(1.0, 0.65, 0.4), 1.0, 6.0)
-	light(Vector3(0.7, 2.4, 10.5), Color(0.9, 0.2, 0.5), 0.7, 4.0)
-	light(Vector3(16.2, 1.2, 7.6), Color(0.95, 0.85, 0.5), 1.0, 4.0)
-	light(Vector3(17.0, 1.15, 8.1), Color(0.45, 0.6, 1.0), 0.6, 2.5)
-	light(Vector3(17.0, 3.0, 14.5), Color(0.8, 0.9, 1.0), 1.1, 6.0)
+	light(Vector3(1.0, 1.65, 8.0), Color(1.0, 0.7, 0.45), 1.4, 7.5, true)
+	light(Vector3(12.6, 1.65, 15.8), Color(1.0, 0.65, 0.4), 1.0, 6.0)
+	light(Vector3(0.4, 2.4, 10.5), Color(0.9, 0.2, 0.5), 0.8, 4.0)
+	light(Vector3(6.5, 2.65, 12.0), Color(1.0, 0.72, 0.45), 0.9, 7.0)
+	light(Vector3(0.5, 2.45, 13.6), Color(1.0, 0.8, 0.6), 0.9, 2.6)
+	light(Vector3(16.3, 1.05, 7.75), Color(0.95, 0.85, 0.5), 1.0, 4.0)
+	light(Vector3(17.0, 1.1, 8.1), Color(0.45, 0.6, 1.0), 0.6, 2.5)
+	light(Vector3(17.0, 2.9, 14.5), Color(0.8, 0.9, 1.0), 1.1, 6.0)
 	for p in [Vector3(4, -2, 23), Vector3(10, -2, 24)]:
 		var pl := light(p, Color(1, 0.1, 0.15) if police.size() == 0 else Color(0.15, 0.3, 1.0), 0.0, 16.0)
 		police.append(pl)
 
 
-func _props() -> void:
-	var dark_wood := m(Color(0.08, 0.05, 0.035), 0.5)
-	var linen := m(Color(0.78, 0.76, 0.74), 0.9)
-	var blood := m(Color(0.25, 0.01, 0.03), 0.3)
-	var leather := m(Color(0.07, 0.04, 0.035), 0.45)
-	var brass := m(Color(0.75, 0.55, 0.25), 0.3, 0.9)
-	var black := m(Color(0.02, 0.02, 0.02), 0.3)
-	var shade := glow(Color(1.0, 0.75, 0.5), 1.2)
+func _wall_col(axis: String, at: float, a: float, b: float, y0: float, y1: float, t: float) -> void:
+	if axis == "x":
+		col(Vector3(b - a, y1 - y0, t), Vector3((a + b) / 2.0, (y0 + y1) / 2.0, at))
+	else:
+		col(Vector3(t, y1 - y0, b - a), Vector3(at, (y0 + y1) / 2.0, (a + b) / 2.0))
 
-	# --- Suíte ---
-	box(Vector3(2.2, 0.45, 2.3), Vector3(4.0, 0.225, 1.25), dark_wood)
-	box(Vector3(2.1, 0.2, 2.2), Vector3(4.0, 0.55, 1.25), linen, false)
-	box(Vector3(2.4, 1.3, 0.12), Vector3(4.0, 0.65, 0.08), m(Color(0.18, 0.05, 0.07), 0.7))
-	for x in [3.45, 4.55]:
-		box(Vector3(0.7, 0.14, 0.4), Vector3(x, 0.72, 0.4), linen, false)
-	sheet_blood = cyl(0.5, 0.01, Vector3(3.75, 0.656, 1.15), blood)
-	for x in [2.6, 5.4]:
-		box(Vector3(0.5, 0.5, 0.45), Vector3(x, 0.25, 0.35), dark_wood)
-		cyl(0.06, 0.3, Vector3(x, 0.65, 0.35), brass)
-		cyl(0.12, 0.2, Vector3(x, 0.88, 0.35), shade, null, 0.17)
-	box(Vector3(1.6, 0.9, 0.5), Vector3(1.2, 0.45, 6.6), dark_wood)
-	box(Vector3(0.9, 0.8, 0.9), Vector3(6.8, 0.4, 5.6), m(Color(0.25, 0.08, 0.1), 0.8))
-	box(Vector3(2.6, 0.02, 1.8), Vector3(4.0, 0.01, 3.3), m(Color(0.15, 0.13, 0.14)), false)
-	# Julian
+
+func _props() -> void:
+	# Julian: boneco provisório até o personagem definitivo
+	var black := m(Color(0.02, 0.02, 0.02), 0.3)
 	julian = Node3D.new()
-	julian.position = Vector3(3.45, 0.66, 1.3)
+	julian.position = Vector3(3.45, 0.69, 1.3)
 	add_child(julian)
 	var suit := m(Color(0.09, 0.09, 0.11), 0.6)
 	var dead_skin := m(Color(0.68, 0.64, 0.62), 0.6)
@@ -828,90 +786,6 @@ func _props() -> void:
 		wound.radius = 0.012
 		wound.height = 0.024
 		mesh(wound, Vector3(dx, 0.14, -0.39), m(Color(0.5, 0.0, 0.02), 0.2), julian)
-	bag = box(Vector3(0.3, 0.18, 0.12), Vector3(5.35, 0.09, 2.25), black, false)
-	# banheiro
-	box(Vector3(1.8, 0.6, 0.85), Vector3(9.55, 0.3, 3.5), m(Color(0.88, 0.88, 0.86), 0.2))
-	box(Vector3(1.6, 0.05, 0.65), Vector3(9.55, 0.61, 3.5), m(Color(0.6, 0.65, 0.7), 0.1), false)
-	box(Vector3(0.45, 0.85, 0.6), Vector3(10.75, 0.425, 1.8), m(Color(0.85, 0.85, 0.85), 0.2))
-	box(Vector3(0.02, 0.9, 0.75), Vector3(10.91, 1.65, 1.8), m(Color(0.7, 0.75, 0.8), 0.02, 1.0), false)
-
-	# --- Sala ---
-	var velvet := m(Color(0.12, 0.05, 0.07), 0.9)
-	box(Vector3(2.6, 0.45, 0.9), Vector3(5.0, 0.225, 12.6), velvet)
-	box(Vector3(2.6, 0.5, 0.2), Vector3(5.0, 0.7, 13.0), velvet, false)
-	box(Vector3(1.4, 0.4, 0.75), Vector3(5.0, 0.2, 11.3), m(Color(0.04, 0.04, 0.05), 0.1, 0.4))
-	box(Vector3(4.0, 0.02, 3.0), Vector3(5.0, 0.01, 11.8), m(Color(0.22, 0.08, 0.06), 0.95), false)
-	var wine_glass := m(Color(0.75, 0.8, 0.85), 0.1, 0.2)
-	for p in [Vector3(4.6, 0.48, 11.2), Vector3(5.3, 0.48, 11.45), Vector3(5.6, 0.48, 11.1)]:
-		cyl(0.035, 0.16, p, wine_glass)
-	lip_glass = cyl(0.035, 0.16, Vector3(4.9, 0.48, 11.05), wine_glass)
-	cyl(0.037, 0.015, Vector3(0, 0.08, 0), m(Color(0.7, 0.03, 0.08), 0.4), lip_glass)
-	box(Vector3(0.6, 0.6, 0.6), Vector3(8.6, 0.3, 7.6), dark_wood)
-	box(Vector3(0.22, 0.01, 0.15), Vector3(8.6, 0.605, 7.6), m(Color(0.9, 0.86, 0.75)), false)
-	# poltronas viradas, cacos
-	var chair := box(Vector3(0.8, 0.8, 0.8), Vector3(7.6, 0.4, 13.8), velvet)
-	chair.rotation_degrees = Vector3(0, 35, 80)
-	for i in 8:
-		box(Vector3(0.05, 0.01, 0.04), Vector3(7.0 + randf() * 0.8, 0.01, 12.6 + randf() * 0.8), wine_glass, false)
-	# bar com neon
-	box(Vector3(0.7, 1.1, 3.2), Vector3(0.6, 0.55, 10.5), dark_wood)
-	box(Vector3(0.05, 0.05, 2.6), Vector3(0.12, 2.4, 10.5), glow(Color(0.95, 0.2, 0.55), 3.0), false)
-	for i in 6:
-		cyl(0.04, 0.3, Vector3(0.45 + randf() * 0.3, 1.25, 9.2 + i * 0.45), m(Color(0.2 + randf() * 0.4, 0.1, 0.05, 1), 0.1, 0.2))
-	# caixa de som
-	box(Vector3(0.45, 1.1, 0.4), Vector3(13.5, 0.55, 7.6), black)
-	box(Vector3(0.06, 0.06, 0.01), Vector3(13.5, 0.95, 7.81), glow(Color(0.3, 0.9, 0.5), 3.0), false)
-	# quadros
-	var frame := m(Color(0.45, 0.32, 0.12), 0.4, 0.6)
-	box(Vector3(0.06, 1.5, 1.2), Vector3(0.1, 1.75, 13.6), frame, false)
-	var el := box(Vector3(0.02, 1.3, 1.0), Vector3(0.14, 1.75, 13.6), _elodie_mat(), false)
-	el.name = "QuadroElodie"
-	for i in 4:
-		var zx := 8.8 + i * 1.3
-		box(Vector3(1.0, 0.8, 0.05), Vector3(zx, 1.8, 7.1), frame, false)
-		box(Vector3(0.88, 0.68, 0.02), Vector3(zx, 1.8, 7.13), _abstract_mat(i), false)
-	box(Vector3(0.05, 1.0, 1.6), Vector3(13.9, 1.8, 11.5), frame, false)
-	box(Vector3(0.02, 0.88, 1.48), Vector3(13.87, 1.8, 11.5), _abstract_mat(7), false)
-	# luminárias de chão
-	cyl(0.02, 1.6, Vector3(1.0, 0.8, 8.0), brass)
-	cyl(0.18, 0.3, Vector3(1.0, 1.7, 8.0), shade, null, 0.25)
-	cyl(0.02, 1.4, Vector3(12.6, 0.7, 15.8), brass)
-	cyl(0.16, 0.28, Vector3(12.6, 1.5, 15.8), shade, null, 0.22)
-	# plantas e sacada
-	for p in [Vector3(13.4, 0, 16.4), Vector3(0.6, 0, 16.4)]:
-		cyl(0.25, 0.5, p + Vector3(0, 0.25, 0), m(Color(0.1, 0.1, 0.1)))
-		var leaves := SphereMesh.new()
-		leaves.radius = 0.45
-		leaves.height = 0.9
-		mesh(leaves, p + Vector3(0, 0.95, 0), m(Color(0.05, 0.12, 0.07)))
-	for x in [4.0, 10.0]:
-		box(Vector3(0.7, 0.35, 1.8), Vector3(x, 0.175, 18.6), m(Color(0.12, 0.12, 0.13), 0.2))
-
-	# --- Escritório ---
-	box(Vector3(1.8, 0.78, 0.85), Vector3(17.0, 0.39, 8.0), dark_wood)
-	box(Vector3(0.7, 0.45, 0.05), Vector3(17.0, 1.03, 7.75), black, false)
-	box(Vector3(0.64, 0.39, 0.01), Vector3(17.0, 1.03, 7.78), glow(Color(0.35, 0.5, 0.75), 1.4), false)
-	box(Vector3(0.25, 0.03, 0.33), Vector3(17.6, 0.795, 8.15), m(Color(0.35, 0.1, 0.08)), false)
-	box(Vector3(0.55, 0.9, 0.55), Vector3(17.0, 0.45, 8.85), leather)
-	cyl(0.015, 0.4, Vector3(16.3, 0.98, 7.7), brass)
-	cyl(0.1, 0.12, Vector3(16.3, 1.2, 7.7), glow(Color(0.4, 0.8, 0.5), 1.0), null, 0.14)
-	for row in 4:
-		box(Vector3(0.35, 0.04, 3.8), Vector3(19.75, 0.5 + row * 0.6, 9.5), dark_wood, false)
-		var zc := 7.8
-		while zc < 11.2:
-			var w := 0.04 + randf() * 0.06
-			var hb := 0.3 + randf() * 0.18
-			box(Vector3(0.25, hb, w), Vector3(19.72, 0.52 + row * 0.6 + hb / 2.0, zc), m(Color(randf() * 0.35 + 0.1, randf() * 0.15 + 0.05, randf() * 0.1 + 0.05)), false)
-			zc += w + 0.01
-	box(Vector3(0.4, 2.4, 3.8), Vector3(19.8, 1.2, 9.5), m(Color(0, 0, 0, 0)), true).visible = false
-
-	# --- Hall ---
-	var steel := m(Color(0.5, 0.5, 0.52), 0.25, 0.9)
-	box(Vector3(0.08, 2.3, 1.3), Vector3(19.92, 1.15, 14.5), steel)
-	box(Vector3(0.02, 2.3, 0.02), Vector3(19.87, 1.15, 14.5), black, false)
-	box(Vector3(0.03, 0.12, 0.3), Vector3(19.9, 2.55, 14.5), glow(Color(1.0, 0.6, 0.2), 2.0), false)
-	box(Vector3(1.0, 2.15, 0.08), Vector3(16.3, 1.075, 16.92), m(Color(0.25, 0.08, 0.06), 0.6))
-	box(Vector3(0.5, 0.15, 0.03), Vector3(16.3, 2.4, 16.88), glow(Color(0.2, 1.0, 0.4), 2.0), false)
 
 	# --- Pontos de interação ---
 	julian_it = add_it("Julian", Vector3(3.45, 0.8, 1.6), [
@@ -954,63 +828,6 @@ func add_it(title: String, pos: Vector3, actions: Array, view := [], radius := 1
 		it["view"] = view
 	inters.append(it)
 	return it
-
-
-func _elodie_mat() -> StandardMaterial3D:
-	var img := Image.create(96, 128, false, Image.FORMAT_RGB8)
-	for y in 128:
-		var t := y / 127.0
-		for x in 96:
-			var c := Color(0.09, 0.11, 0.2).lerp(Color(0.03, 0.04, 0.07), t)
-			var d := Vector2(x - 74, y - 26).length()
-			if d < 22.0:
-				c = c.lerp(Color(0.85, 0.65, 0.35), (1.0 - d / 22.0) * 0.6)
-			img.set_pixel(x, y, c)
-	for i in 160:
-		var rx := randi() % 96
-		var ry := randi() % 120
-		for k in 6:
-			img.set_pixel(rx, mini(127, ry + k), img.get_pixel(rx, mini(127, ry + k)).lightened(0.18))
-	var wine := Color(0.36, 0.04, 0.09)
-	for y in range(50, 118):
-		var half := 7.0 + (y - 50) * 0.22
-		for x in range(int(48 - half), int(48 + half)):
-			img.set_pixel(x, y, wine.darkened(randf() * 0.15))
-	for y in range(30, 54):
-		for x in range(38, 58):
-			if Vector2(x - 48, y - 40).length() < 9.5 or (y > 40 and absi(x - 48) < 8):
-				img.set_pixel(x, y, Color(0.03, 0.02, 0.02))
-	for y in range(118, 128):
-		for x in 96:
-			img.set_pixel(x, y, Color(0.05, 0.05, 0.08).lerp(Color(0.6, 0.45, 0.3), randf() * 0.15))
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = ImageTexture.create_from_image(img)
-	mat.roughness = 0.8
-	mat.emission_enabled = true
-	mat.emission_texture = mat.albedo_texture
-	mat.emission_energy_multiplier = 0.25
-	return mat
-
-
-func _abstract_mat(seed_n: int) -> StandardMaterial3D:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_n * 7919 + 13
-	var img := Image.create(48, 40, false, Image.FORMAT_RGB8)
-	var base := Color(rng.randf() * 0.3, rng.randf() * 0.25, rng.randf() * 0.3)
-	img.fill(base)
-	for i in 5:
-		var c := Color(rng.randf(), rng.randf() * 0.6, rng.randf() * 0.5)
-		var cx := rng.randi() % 48
-		var cy := rng.randi() % 40
-		var r := 4 + rng.randi() % 12
-		for y in 40:
-			for x in 48:
-				if Vector2(x - cx, y - cy).length() < r:
-					img.set_pixel(x, y, c.darkened(0.3))
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = ImageTexture.create_from_image(img)
-	mat.roughness = 0.85
-	return mat
 
 
 func _skyline() -> void:

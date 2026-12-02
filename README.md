@@ -19,3 +19,8 @@ Renderizador: Compatibility, que roda em notebooks sem placa de vídeo dedicada.
 Formas simples no lugar dos modelos definitivos. A lógica completa já funciona: cronômetro de 6 minutos, ações com custo em segundos, Humanidade, Mente e Fome, monólogos, três rotas de fuga, crise com escolha cronometrada, QTE e resumo final.
 
 **Controles:** WASD para andar · setas ou mouse para a câmera (clique para capturar o mouse) · E para interagir · Espaço ou E para avançar o texto · 1 a 9 para escolher.
+
+## Arte (Blender)
+O apartamento da Cena 1 é gerado por script no Blender 4.2: `art/blender/apartamento.py` (modelos) e `art/blender/texturas.py` (texturas procedurais). A planta fica em `data/cena01_layout.json`, lida pelo Blender para modelar e pelo Godot para as colisões.
+
+Para regerar: `blender -b -P art/blender/apartamento.py`, que cria `assets/models/apartamento.glb`.
