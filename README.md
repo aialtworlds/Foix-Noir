@@ -24,3 +24,8 @@ Formas simples no lugar dos modelos definitivos. A lógica completa já funciona
 O apartamento da Cena 1 é gerado por script no Blender 4.2: `art/blender/apartamento.py` (modelos) e `art/blender/texturas.py` (texturas procedurais). A planta fica em `data/cena01_layout.json`, lida pelo Blender para modelar e pelo Godot para as colisões.
 
 Para regerar: `blender -b -P art/blender/apartamento.py`, que cria `assets/models/apartamento.glb`.
+
+## Idiomas
+Inglês (original), português (Brasil), espanhol e francês. O jogo pergunta o idioma ao abrir.
+Todos os textos ficam em `data/i18n/textos.csv`, uma linha por fala e uma coluna por idioma. Dá para editar no Excel ou no Google Sheets, salvando como CSV UTF-8. No código, cada texto aparece como `tr("CHAVE")`.
+As traduções para espanhol e francês foram feitas por IA e precisam de revisão de falante nativo antes do lançamento.

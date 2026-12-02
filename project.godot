@@ -16,3 +16,8 @@ window/stretch/aspect="expand"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://data/i18n/textos.en.translation", "res://data/i18n/textos.pt_BR.translation", "res://data/i18n/textos.es.translation", "res://data/i18n/textos.fr.translation")
+locale/fallback="en"

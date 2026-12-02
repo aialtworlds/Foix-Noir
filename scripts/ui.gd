@@ -24,6 +24,8 @@ var end_panel: PanelContainer
 var end_txt: RichTextLabel
 var stat_box: VBoxContainer
 var stat_bars := {}
+var stat_labels := {}
+var again_btn: Button
 
 var _queue: Array = []
 var _mono_cb := Callable()
@@ -133,7 +135,8 @@ func _ready() -> void:
 	end_txt.add_theme_font_size_override("italics_font_size", 19)
 	end_txt.add_theme_color_override("default_color", INK)
 	ev.add_child(end_txt)
-	var again := _button("Jogar de novo")
+	var again := _button(tr("AGAIN"))
+	again_btn = again
 	again.pressed.connect(func() -> void: get_tree().reload_current_scene())
 	ev.add_child(again)
 	end_panel.visible = false
@@ -243,6 +246,7 @@ func qte(title: String, n: int, step: float, cb: Callable) -> void:
 
 func show_end(bb: String) -> void:
 	end_txt.text = bb
+	again_btn.text = tr("AGAIN")
 	end_panel.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -258,7 +262,7 @@ func set_stat(stat_name: String, v: float, maxv: float, col: Color) -> void:
 	if not stat_bars.has(stat_name):
 		var row := HBoxContainer.new()
 		var l := _label(16, INK)
-		l.text = stat_name
+		stat_labels[stat_name] = l
 		l.custom_minimum_size.x = 110
 		row.add_child(l)
 		var b := _bar(col)
@@ -267,6 +271,7 @@ func set_stat(stat_name: String, v: float, maxv: float, col: Color) -> void:
 		row.add_child(b)
 		stat_box.add_child(row)
 		stat_bars[stat_name] = b
+	stat_labels[stat_name].text = tr(stat_name)
 	stat_bars[stat_name].value = v / maxv * 100.0
 
 

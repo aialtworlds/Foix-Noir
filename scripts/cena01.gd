@@ -54,14 +54,34 @@ func _ready() -> void:
 	add_child(ui)
 	_stats()
 	_view(Vector3(4.35, 0.95, 0.5), Vector3(3.45, 0.76, 0.85))
+	if Engine.has_meta("idioma"):
+		_intro()
+	else:
+		_choose_language()
+
+
+func _choose_language() -> void:
+	# Primeira tela: idioma. A escolha vale até fechar o jogo (sobrevive ao "Jogar de novo").
+	var codes := ["en", "pt_BR", "es", "fr"]
+	var names := ["English", "Português (Brasil)", "Español", "Français"]
+	ui.choose("Language  ·  Idioma  ·  Langue", names, func(i: int) -> void:
+		var code: String = codes[maxi(i, 0)]
+		TranslationServer.set_locale(code)
+		Engine.set_meta("idioma", code)
+		_stats()
+		_intro()
+	)
+
+
+func _intro() -> void:
 	var tw := create_tween()
 	tw.tween_property(ui.fade, "color:a", 0.0, 5.0)
 	ui.say([
-		"Dizem que a gente vê a vida passar diante dos olhos quando morre.",
-		"Eu não vi nada. Acordei com a chuva... e com o gosto de alguém na boca.",
-		"Ele está deitado ao meu lado. Olhos abertos, olhando um teto que não vê mais.",
-		"Do outro lado da parede, um vizinho grita ao telefone: \"Uma briga, sim, na cobertura. Mandem alguém.\"",
-		"Seis minutos. Talvez menos.",
+		tr("INTRO_1"),
+		tr("INTRO_2"),
+		tr("INTRO_3"),
+		tr("INTRO_4"),
+		tr("INTRO_5"),
 	], _start)
 
 
@@ -69,11 +89,11 @@ func _start() -> void:
 	_player_cam()
 	locked = false
 	ui.say([
-		"Primeira regra de quem acorda ao lado de um morto: não grite.",
-		"Segunda: descubra quem você é antes que outra pessoa decida isso por você.",
+		tr("START_1"),
+		tr("START_2"),
 	], func() -> void:
 		timer_on = true
-		ui.hint("WASD: andar   ·   Setas ou mouse: câmera (clique para capturar)   ·   E: interagir   ·   Cada ação custa segundos")
+		ui.hint(tr("HINT"))
 	)
 
 
@@ -101,7 +121,7 @@ func _process(dt: float) -> void:
 		if time_left <= 120.0 and not siren_said:
 			siren_said = true
 			police_on = true
-			ui.say(["Luzes vermelhas e azuis pintam o teto. As sirenes pararam lá embaixo."])
+			ui.say([tr("SIRENS")])
 		elif time_left <= 0.0:
 			_caught()
 
@@ -150,7 +170,7 @@ func _open(it: Dictionary) -> void:
 			continue
 		acts.append(a)
 		labels.append(a.label + (("   (%d s)" % a.cost) if a.cost > 0 else ""))
-	labels.append("Voltar")
+	labels.append(tr("BACK"))
 	player.face(it.pos)
 	if it.has("view"):
 		_view(it.view[0], it.view[1])
@@ -163,7 +183,7 @@ func _open(it: Dictionary) -> void:
 			a["done"] = true
 		if a.cost > 0:
 			time_left -= a.cost
-			ui.busy("— %d segundos —" % a.cost, 0.9, a.fn)
+			ui.busy(tr("BUSY") % a.cost, 0.9, a.fn)
 		else:
 			a.fn.call()
 	)
@@ -186,9 +206,9 @@ func mod(dh: int, dm: float, df: float) -> void:
 
 
 func _stats() -> void:
-	ui.set_stat("Humanidade", hum, 10, Color(0.85, 0.82, 0.75))
-	ui.set_stat("Mente", mente, 100, Color(0.45, 0.6, 0.95))
-	ui.set_stat("Fome", fome, 100, Color(0.6, 0.06, 0.12))
+	ui.set_stat("STAT_HUM", hum, 10, Color(0.85, 0.82, 0.75))
+	ui.set_stat("STAT_MIND", mente, 100, Color(0.45, 0.6, 0.95))
+	ui.set_stat("STAT_HUNGER", fome, 100, Color(0.6, 0.06, 0.12))
 
 
 func _zones() -> void:
@@ -206,10 +226,10 @@ func _zones() -> void:
 		return
 	zones_seen[z] = true
 	var lines := {
-		"sala": ["A festa morreu antes de mim. Taças pela metade, cadeiras fora do lugar, um jazz que ninguém mais escuta."],
-		"escritorio": ["O escritório de um homem que guardava segredos em papel. Os mais perigosos."],
-		"hall": ["A saída. Um elevador, uma escada de serviço. Nenhum dos dois parece seguro."],
-		"sacada": ["Chuva fria no rosto. Eu deveria sentir frio. Não sinto.", "Lá embaixo, Baton Rouge brilha como uma ferida que não fecha."],
+		"sala": [tr("ZONE_SALA")],
+		"escritorio": [tr("ZONE_ESCRITORIO")],
+		"hall": [tr("ZONE_HALL")],
+		"sacada": [tr("ZONE_SACADA_1"), tr("ZONE_SACADA_2")],
 	}
 	ui.say(lines[z])
 
@@ -220,9 +240,9 @@ func _a_examinar() -> void:
 	flags["examinou"] = true
 	mod(0, -5, 0)
 	_say([
-		"A carteira diz Julian Thibodeaux. O cartão de visitas diz \"colecionador\". Quarenta e poucos anos, gravata afrouxada de quem esperava uma noite longa.",
-		"Duas marcas no pescoço. Pequenas, limpas, precisas. Ninguém morre assim por acidente.",
-		"O pior é que eu sei exatamente o que elas são.",
+		tr("EXAM_1"),
+		tr("EXAM_2"),
+		tr("EXAM_3"),
 	])
 
 
@@ -230,9 +250,9 @@ func _a_beber() -> void:
 	flags["bebeu"] = true
 	mod(-1, -10, -70)
 	_say([
-		"Digo a mim mesma que é só para entender. Mentira.",
-		"O sangue dele está frio e espesso, e mesmo assim é a melhor coisa que já provei. Pelo menos que eu lembre.",
-		"Quando paro, minhas mãos estão firmes pela primeira vez esta noite. Odeio isso.",
+		tr("DRINK_1"),
+		tr("DRINK_2"),
+		tr("DRINK_3"),
 	])
 
 
@@ -243,8 +263,8 @@ func _a_esconder() -> void:
 	julian_it.pos = Vector3(9.55, 0.6, 3.0)
 	mod(0, -5, 0)
 	_say([
-		"Ele pesa mais morto do que deveria pesar vivo. Ou eu é que estou mais forte.",
-		"A cortina do box fecha como uma pálpebra.",
+		tr("HIDE_1"),
+		tr("HIDE_2"),
 	])
 
 
@@ -252,8 +272,8 @@ func _a_lencol() -> void:
 	flags["lencol"] = true
 	sheet_blood.visible = false
 	_say([
-		"Enrolo o lençol como quem dobra uma bandeira depois do enterro.",
-		"Sangue demais para uma pessoa só. Ou ele sangrou muito, ou não era só dele.",
+		tr("SHEET_1"),
+		tr("SHEET_2"),
 	])
 
 
@@ -261,9 +281,9 @@ func _a_bolsa() -> void:
 	flags["bolsa"] = true
 	bag.visible = false
 	_say([
-		"Uma bolsa pequena, preta, cara. Dentro: batom vermelho, dinheiro trocado, nenhum documento.",
-		"E um celular. Morto. Como eu.",
-		"Se alguém aqui tem respostas, está sem bateria.",
+		tr("BAG_1"),
+		tr("BAG_2"),
+		tr("BAG_3"),
 	])
 
 
@@ -271,18 +291,18 @@ func _a_espelho() -> void:
 	flags["espelho"] = true
 	mod(0, -5, 0)
 	_say([
-		"Uma mulher pálida me encara de volta. Cabelo escuro, vestido vinho, um borrão de batom no canto da boca.",
-		"Abro a boca. Os caninos estão mais longos do que deveriam. Afiados como uma promessa.",
-		"Eu teria gostado dela. Teria tido medo dela também.",
+		tr("MIRROR_1"),
+		tr("MIRROR_2"),
+		tr("MIRROR_3"),
 	])
 
 
 func _a_pulso() -> void:
 	flags["pulso"] = true
 	_say([
-		"Dois dedos no pescoço. Espero.",
-		"Nada. A pele está fria como o mármore da pia.",
-		"Morta, então. Mas morta não deveria ter fome.",
+		tr("PULSE_1"),
+		tr("PULSE_2"),
+		tr("PULSE_3"),
 	])
 
 
@@ -292,40 +312,40 @@ func _a_taca() -> void:
 	flags["taca"] = true
 	lip_glass.visible = false
 	_say([
-		"Uma taça com a marca exata da minha boca. Quem bebeu aqui ainda tinha um nome.",
-		"Guardo na bolsa." if flags.has("bolsa") else "Escondo no decote. Elegância é para quem tem tempo.",
+		tr("GLASS_1"),
+		tr("GLASS_BAG") if flags.has("bolsa") else tr("GLASS_NOBAG"),
 	])
 
 
 func _a_convite() -> void:
 	flags["convite"] = true
 	_say([
-		"Papel grosso, letras douradas: \"Uma noite em honra ao Barão. Traje escuro. Discrição absoluta.\"",
-		"Barão. De quê? A palavra tem cheiro de coisa antiga.",
+		tr("INV_1"),
+		tr("INV_2"),
 	])
 
 
 func _a_quadro() -> void:
 	flags["quadro"] = true
 	_say([
-		"Uma mulher de costas, na chuva, num vestido vinho. O meu vestido.",
-		"Alguém me pintou indo embora. Talvez seja isso que eu fiz a vida inteira.",
-		"No canto, em tinta escura: \"Élodie. New Orleans.\"",
+		tr("PAINT_1"),
+		tr("PAINT_2"),
+		tr("PAINT_3"),
 	])
 
 
 func _a_colecao() -> void:
 	_say([
-		"Dezenas de quadros. Julian colecionava coisas bonitas e caras.",
-		"Eu provavelmente era uma delas.",
+		tr("COLL_1"),
+		tr("COLL_2"),
 	])
 
 
 func _a_musica() -> void:
 	flags["musica"] = true
 	_say([
-		"O jazz morre no meio de um solo de trompete.",
-		"O silêncio é pior. Agora dá para ouvir a cidade, e a cidade está vindo.",
+		tr("MUSIC_1"),
+		tr("MUSIC_2"),
 	])
 
 
@@ -335,26 +355,26 @@ func _a_gravacao() -> void:
 	flags["viu"] = true
 	mod(0, -5, 0)
 	_say([
-		"Câmera do hall, 22:40. Uma mulher entra de braço com Julian. Rindo. Vestido vinho.",
-		"Sou eu. Viva, corada, rindo de alguma piada que nunca vou lembrar.",
-		"Ela ria. Eu não lembro de ter rido nunca.",
+		tr("REC_1"),
+		tr("REC_2"),
+		tr("REC_3"),
 	])
 
 
 func _a_apagar() -> void:
 	flags["apagou"] = true
 	_say([
-		"Selecionar tudo. Excluir. Confirmar.",
-		"É estranho apagar a única prova de que um dia eu fui feliz.",
+		tr("ERASE_1"),
+		tr("ERASE_2"),
 	])
 
 
 func _a_caderno() -> void:
 	flags["caderno"] = true
 	_say([
-		"A letra de Julian é elegante e apressada.",
-		"\"Comprar o retrato de É. a qualquer preço. A moça do quadro esteve aqui. Ela não lembra de mim.\"",
-		"Não lembra de mim. Ele escreveu isso antes ou depois de eu esquecer?",
+		tr("NOTE_1"),
+		tr("NOTE_2"),
+		tr("NOTE_3"),
 	])
 
 
@@ -378,9 +398,9 @@ func _exit(route: String) -> void:
 	exit_route = route
 	match route:
 		"escada":
-			ui.busy("Seis andares de escada de serviço", 1.6, func() -> void: _crisis("porteiro"))
+			ui.busy(tr("BUSY_STAIRS"), 1.6, func() -> void: _crisis("porteiro"))
 		"elevador":
-			ui.busy("O elevador desce devagar demais", 1.6, func() -> void: _crisis("policial"))
+			ui.busy(tr("BUSY_ELEV"), 1.6, func() -> void: _crisis("policial"))
 		"sacada":
 			_jump()
 
@@ -396,9 +416,9 @@ func _caught() -> void:
 
 func _crisis(who: String) -> void:
 	var intro := {
-		"porteiro": ["No saguão de serviço, o porteiro noturno ergue os olhos do celular. Um senhor de cabelo branco.", "\"Moça? A senhora não tinha subido com o seu Thibodeaux?\" Ele me reconhece. Ele vai lembrar."],
-		"policial": ["As portas do elevador se abrem no térreo. Um policial jovem, encharcado, mão no coldre.", "\"Senhora, parada aí. Desceu da cobertura?\""],
-		"porta": ["Tarde demais. As portas do elevador se abrem no hall. Botas no mármore.", "\"Polícia de Baton Rouge! Ninguém se mexe!\""],
+		"porteiro": [tr("CR_DOOR_1"), tr("CR_DOOR_2")],
+		"policial": [tr("CR_COP_1"), tr("CR_COP_2")],
+		"porta": [tr("CR_CAUGHT_1"), tr("CR_CAUGHT_2")],
 	}
 	if who != "porta":
 		create_tween().tween_property(ui.fade, "color:a", 0.88, 0.6)
@@ -407,15 +427,15 @@ func _crisis(who: String) -> void:
 
 func _crisis_choice(who: String) -> void:
 	var opts := [
-		"Avançar e tirá-lo do caminho   [Andros]",
-		"Encará-lo até ele duvidar do que vê   [Saparava]",
-		"Ordenar \"esqueça\" com uma voz que não é minha   [Arcani]",
-		"Ouvir o morto lá em cima sussurrar o caminho livre   [Etemmu]",
-		("Sorrir e oferecer o dinheiro da bolsa   [Janos]" if flags.has("bolsa") else "Sorrir e oferecer um acordo   [Janos]"),
+		tr("OPT_ANDROS"),
+		tr("OPT_SAPARAVA"),
+		tr("OPT_ARCANI"),
+		tr("OPT_ETEMMU"),
+		(tr("OPT_JANOS_BAG") if flags.has("bolsa") else tr("OPT_JANOS")),
 	]
 	if who == "porta":
-		opts.append("Correr para a sacada e saltar")
-	ui.choose("Decida. Agora.", opts, func(i: int) -> void: _crisis_result(who, i), 10.0)
+		opts.append(tr("OPT_JUMP"))
+	ui.choose(tr("DECIDE"), opts, func(i: int) -> void: _crisis_result(who, i), 10.0)
 
 
 func _crisis_result(who: String, i: int) -> void:
@@ -426,8 +446,8 @@ func _crisis_result(who: String, i: int) -> void:
 		witness = true
 		mod(0, -10, 0)
 		ui.say([
-			"Eu congelo. Ele me olha, eu olho de volta, e por um segundo eterno nenhum de nós é nada.",
-			"Depois eu corro. Ele vai lembrar do meu rosto pelo resto da vida.",
+			tr("FREEZE_1"),
+			tr("FREEZE_2"),
 		], _ending)
 		return
 	lineage = ["Andros", "Saparava", "Arcani", "Etemmu", "Janos"][i]
@@ -436,18 +456,18 @@ func _crisis_result(who: String, i: int) -> void:
 		0:
 			witness = true
 			mod(-1 if who == "porteiro" else 0, -5, 0)
-			lines = ["Não lembro de decidir. Num instante ele está na minha frente; no outro, está no chão, gemendo, e eu já estou na rua.", "Minhas mãos não tremem. Deveriam."]
+			lines = [tr("R_ANDROS_1"), tr("R_ANDROS_2")]
 		1:
 			mod(0, -5, 0)
-			lines = ["Eu sorrio, e o sorriso não é meu. Os olhos dele vacilam, procurando algo que não está ali.", "Quando ele pisca, eu já fui embora. Ele vai jurar que viu um fantasma."]
+			lines = [tr("R_SAPARAVA_1"), tr("R_SAPARAVA_2")]
 		2:
-			lines = ["\"Esqueça.\" A palavra sai com gosto de ferro.", "Ele obedece como quem cai no sono em pé. Saio pela porta da frente."]
+			lines = [tr("R_ARCANI_1"), tr("R_ARCANI_2")]
 		3:
 			mod(0, -10, 0)
-			lines = ["Uma voz fria, vinda de cima, sussurra no meu ouvido: \"À esquerda. Pela garagem.\"", "Julian. Eu obedeço a um morto, e o morto tem razão."]
+			lines = [tr("R_ETEMMU_1"), tr("R_ETEMMU_2")]
 		4:
 			witness = true
-			lines = ["\"O senhor nunca me viu.\" Notas amassadas trocam de mão." if flags.has("bolsa") else "\"Ninguém precisa saber de nada. Todo mundo ganha.\" Ele hesita, e hesitar já é aceitar.", "Tudo tem preço. Sei disso melhor do que deveria."]
+			lines = [tr("R_JANOS_BAG") if flags.has("bolsa") else tr("R_JANOS"), tr("R_JANOS_2")]
 	ui.say(lines, _ending)
 
 
@@ -455,18 +475,18 @@ func _jump() -> void:
 	exit_route = "sacada"
 	_view(Vector3(1.4, 1.75, 18.6), Vector3(-6.0, -5.0, 23.0))
 	ui.say([
-		"Seis metros até a escada de incêndio do prédio vizinho. A chuva deixa tudo escorregadio.",
-		"Uma pessoa viva não tentaria isso.",
-	], func() -> void: ui.qte("SALTE", 5, 0.8 + mente / 200.0, _jump_result))
+		tr("JUMP_1"),
+		tr("JUMP_2"),
+	], func() -> void: ui.qte(tr("QTE_JUMP"), 5, 0.8 + mente / 200.0, _jump_result))
 
 
 func _jump_result(ok: bool) -> void:
 	if ok:
-		_ending_after(["Aterrisso no ferro molhado com um estalo que deveria ter quebrado algo em mim. Não quebrou."])
+		_ending_after([tr("JUMP_OK")])
 	else:
 		mod(0, -15, 0)
 		flags["caiu"] = true
-		_ending_after(["Meus dedos escorregam. O mundo gira.", "Bato no asfalto do beco. Algo estala. Levanto mesmo assim, e isso é o que mais me assusta."])
+		_ending_after([tr("JUMP_FAIL_1"), tr("JUMP_FAIL_2")])
 
 
 func _ending_after(lines: Array) -> void:
@@ -480,54 +500,54 @@ func _ending() -> void:
 	_view(Vector3(7.0, 1.6, 19.6), Vector3(16.0, -8.0, 60.0))
 	create_tween().tween_property(ui.fade, "color:a", 0.0, 1.2)
 	var known := _police_knows()
-	var lines := ["A chuva de Baton Rouge não lava nada. Só espalha."]
+	var lines := [tr("END_1")]
 	if known.size() <= 1:
-		lines.append("Saí limpa. Ou quase. Limpa é uma palavra que não sei se ainda me serve.")
+		lines.append(tr("END_CLEAN"))
 	elif known.size() <= 3:
-		lines.append("Deixei pedaços de mim lá em cima. Alguém vai juntá-los.")
+		lines.append(tr("END_SOME"))
 	else:
-		lines.append("Deixei para trás uma trilha que até um cego seguiria.")
+		lines.append(tr("END_MANY"))
 	if flags.has("quadro"):
-		lines.append("Élodie. New Orleans. É tudo o que eu tenho. É mais do que eu tinha quando acordei.")
+		lines.append(tr("END_ELODIE"))
 	else:
-		lines.append("Não tenho nome, nem rumo. Só fome.")
+		lines.append(tr("END_NOTHING"))
 	ui.say(lines, _summary)
 
 
 func _police_knows() -> Array:
 	var k := []
 	if not flags.has("apagou"):
-		k.append("Seu rosto, nas câmeras do prédio.")
+		k.append(tr("POL_FACE"))
 	if not flags.has("bolsa"):
-		k.append("Sua bolsa e seu celular, esquecidos perto da cama.")
+		k.append(tr("POL_BAG"))
 	if not flags.has("taca"):
-		k.append("Uma taça com o seu batom e o seu DNA.")
+		k.append(tr("POL_GLASS"))
 	if not flags.has("escondeu"):
-		k.append("O corpo exposto, com marcas que vão virar manchete.")
+		k.append(tr("POL_BODY"))
 	if not flags.has("lencol"):
-		k.append("Um lençol encharcado de sangue.")
+		k.append(tr("POL_SHEET"))
 	if witness:
-		k.append("Uma testemunha que viu você sair.")
+		k.append(tr("POL_WITNESS"))
 	return k
 
 
 func _summary() -> void:
-	var bb := "[font_size=34][color=#cc2a3d]Fim da Cena 1: Despertar[/color][/font_size]\n\n"
-	bb += "[b]O que a polícia sabe[/b]\n"
+	var bb := "[font_size=34][color=#cc2a3d]%s[/color][/font_size]\n\n" % tr("SUM_TITLE")
+	bb += "[b]%s[/b]\n" % tr("SUM_POLICE")
 	var known := _police_knows()
 	if known.is_empty():
-		bb += "Nada. Por enquanto.\n"
+		bb += tr("SUM_NOTHING") + "\n"
 	for k in known:
 		bb += "  •  " + k + "\n"
-	bb += "\n[b]O que Clara descobriu[/b]\n"
+	bb += "\n[b]%s[/b]\n" % tr("SUM_FOUND")
 	var found := {
-		"examinou": "O morto se chama Julian Thibodeaux, colecionador.",
-		"espelho": "Ela tem presas.",
-		"pulso": "Ela não tem pulso.",
-		"convite": "A festa era \"em honra ao Barão\".",
-		"quadro": "Um quadro de Élodie, de New Orleans, mostra Clara de costas.",
-		"viu": "Ela chegou viva à festa, às 22:40, de braço com Julian.",
-		"caderno": "Julian já a conhecia, e sabia que ela não lembrava dele.",
+		"examinou": tr("F_EXAM"),
+		"espelho": tr("F_FANGS"),
+		"pulso": tr("F_PULSE"),
+		"convite": tr("F_INV"),
+		"quadro": tr("F_PAINT"),
+		"viu": tr("F_REC"),
+		"caderno": tr("F_NOTE"),
 	}
 	var any := false
 	for f in found:
@@ -535,13 +555,13 @@ func _summary() -> void:
 			bb += "  •  " + found[f] + "\n"
 			any = true
 	if not any:
-		bb += "  Quase nada.\n"
-	var route := {"escada": "escada de serviço", "elevador": "elevador", "sacada": "salto da sacada", "capturada": "cercada pela polícia"}
-	bb += "\n[b]Saída:[/b] " + route.get(exit_route, exit_route) + ("  (caiu no beco)" if flags.has("caiu") else "") + "\n"
-	bb += "[b]Linhagem que despertou (provisório):[/b] " + (lineage if lineage != "" else "nenhuma, ainda") + "\n"
-	bb += "[b]Humanidade[/b] %d/10    [b]Mente[/b] %d    [b]Fome[/b] %d\n" % [hum, int(mente), int(fome)]
-	bb += "[b]Tempo restante[/b] %d s\n" % maxi(0, int(time_left))
-	bb += "\n[i][color=#9a9095]Versão de bloqueio: formas simples no lugar dos modelos definitivos.[/color][/i]"
+		bb += "  " + tr("SUM_LITTLE") + "\n"
+	var route := {"escada": tr("ROUTE_STAIRS"), "elevador": tr("ROUTE_ELEV"), "sacada": tr("ROUTE_JUMP"), "capturada": tr("ROUTE_CAUGHT")}
+	bb += "\n[b]%s[/b] " % tr("SUM_EXIT") + route.get(exit_route, exit_route) + (("  " + tr("SUM_FELL")) if flags.has("caiu") else "") + "\n"
+	bb += "[b]%s[/b] " % tr("SUM_LINEAGE") + (lineage if lineage != "" else tr("SUM_NONE")) + "\n"
+	bb += "[b]%s[/b] %d/10    [b]%s[/b] %d    [b]%s[/b] %d\n" % [tr("STAT_HUM"), hum, tr("STAT_MIND"), int(mente), tr("STAT_HUNGER"), int(fome)]
+	bb += "[b]%s[/b] %d s\n" % [tr("SUM_TIME"), maxi(0, int(time_left))]
+	bb += "\n[i][color=#9a9095]%s[/color][/i]" % tr("SUM_NOTE")
 	ui.show_end(bb)
 
 
@@ -789,31 +809,31 @@ func _props() -> void:
 
 	# --- Pontos de interação ---
 	julian_it = add_it("Julian", Vector3(3.45, 0.8, 1.6), [
-		act("Examinar o corpo", 10, _a_examinar),
-		act("Beber o que resta", 15, _a_beber),
-		act("Esconder o corpo na banheira", 40, _a_esconder),
+		act(tr("A_EXAM"), 10, _a_examinar),
+		act(tr("A_DRINK"), 15, _a_beber),
+		act(tr("A_HIDE"), 40, _a_esconder),
 	], [Vector3(4.9, 1.35, 2.3), Vector3(3.45, 0.7, 0.9)])
-	add_it("Lençol ensanguentado", Vector3(4.4, 0.6, 2.4), [
-		act("Arrancar o lençol e levar", 20, _a_lencol),
+	add_it(tr("T_SHEET"), Vector3(4.4, 0.6, 2.4), [
+		act(tr("A_SHEET"), 20, _a_lencol),
 	])
-	add_it("Bolsa caída", Vector3(5.35, 0.1, 2.25), [act("Pegar a bolsa", 5, _a_bolsa)], [], 1.3)
-	add_it("Espelho do banheiro", Vector3(10.6, 1.6, 1.8), [
-		act("Olhar no espelho", 10, _a_espelho),
-		act("Procurar o próprio pulso", 5, _a_pulso),
+	add_it(tr("T_BAG"), Vector3(5.35, 0.1, 2.25), [act(tr("A_BAG"), 5, _a_bolsa)], [], 1.3)
+	add_it(tr("T_MIRROR"), Vector3(10.6, 1.6, 1.8), [
+		act(tr("A_MIRROR"), 10, _a_espelho),
+		act(tr("A_PULSE"), 5, _a_pulso),
 	], [Vector3(10.1, 1.62, 1.95), Vector3(10.95, 1.62, 1.8)])
-	add_it("Taça com batom", Vector3(4.9, 0.5, 11.05), [act("Levar a taça com o meu batom", 10, _a_taca)], [], 1.4)
-	add_it("Convite", Vector3(8.6, 0.6, 7.6), [act("Ler o convite", 5, _a_convite)], [Vector3(8.6, 1.3, 8.2), Vector3(8.6, 0.6, 7.6)], 1.4)
-	add_it("Retrato de mulher na chuva", Vector3(0.6, 1.6, 13.6), [act("Examinar o quadro", 10, _a_quadro)], [Vector3(2.0, 1.7, 13.6), Vector3(0.1, 1.72, 13.6)], 2.0)
-	add_it("Coleção de quadros", Vector3(10.7, 1.6, 7.6), [act("Olhar a coleção", 5, _a_colecao)], [], 1.6)
-	add_it("Caixa de som", Vector3(13.2, 0.8, 7.9), [act("Desligar a música", 3, _a_musica)], [], 1.4)
-	add_it("Computador das câmeras", Vector3(17.0, 1.0, 8.5), [
-		act("Ver as gravações", 15, _a_gravacao, {"cond": func() -> bool: return not flags.has("apagou")}),
-		act("Apagar as gravações", 30, _a_apagar),
+	add_it(tr("T_GLASS"), Vector3(4.9, 0.5, 11.05), [act(tr("A_GLASS"), 10, _a_taca)], [], 1.4)
+	add_it(tr("T_INV"), Vector3(8.6, 0.6, 7.6), [act(tr("A_INV"), 5, _a_convite)], [Vector3(8.6, 1.3, 8.2), Vector3(8.6, 0.6, 7.6)], 1.4)
+	add_it(tr("T_PAINT"), Vector3(0.6, 1.6, 13.6), [act(tr("A_PAINT"), 10, _a_quadro)], [Vector3(2.0, 1.7, 13.6), Vector3(0.1, 1.72, 13.6)], 2.0)
+	add_it(tr("T_COLL"), Vector3(10.7, 1.6, 7.6), [act(tr("A_COLL"), 5, _a_colecao)], [], 1.6)
+	add_it(tr("T_SPEAKER"), Vector3(13.2, 0.8, 7.9), [act(tr("A_SPEAKER"), 3, _a_musica)], [], 1.4)
+	add_it(tr("T_PC"), Vector3(17.0, 1.0, 8.5), [
+		act(tr("A_REC"), 15, _a_gravacao, {"cond": func() -> bool: return not flags.has("apagou")}),
+		act(tr("A_ERASE"), 30, _a_apagar),
 	], [Vector3(17.0, 1.3, 8.75), Vector3(17.0, 1.03, 7.75)], 1.4)
-	add_it("Caderno de Julian", Vector3(17.6, 0.8, 8.5), [act("Ler o caderno", 10, _a_caderno)], [Vector3(17.6, 1.4, 8.6), Vector3(17.6, 0.8, 8.15)], 1.1)
-	add_it("Elevador", Vector3(19.5, 1.0, 14.5), [act("Descer pelo elevador", 0, _x_elevador)], [], 1.5)
-	add_it("Escada de serviço", Vector3(16.3, 1.0, 16.5), [act("Descer pela escada de serviço", 0, _x_escada)], [], 1.5)
-	add_it("Parapeito da sacada", Vector3(0.6, 1.0, 18.6), [act("Pular para a escada de incêndio vizinha", 0, _x_sacada)], [], 1.6)
+	add_it(tr("T_NOTE"), Vector3(17.6, 0.8, 8.5), [act(tr("A_NOTE"), 10, _a_caderno)], [Vector3(17.6, 1.4, 8.6), Vector3(17.6, 0.8, 8.15)], 1.1)
+	add_it(tr("T_ELEV"), Vector3(19.5, 1.0, 14.5), [act(tr("A_ELEV"), 0, _x_elevador)], [], 1.5)
+	add_it(tr("T_STAIRS"), Vector3(16.3, 1.0, 16.5), [act(tr("A_STAIRS"), 0, _x_escada)], [], 1.5)
+	add_it(tr("T_RAIL"), Vector3(0.6, 1.0, 18.6), [act(tr("A_RAIL"), 0, _x_sacada)], [], 1.6)
 
 
 func act(label: String, cost: int, fn: Callable, extra := {}) -> Dictionary:
