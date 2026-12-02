@@ -2,3 +2,4 @@
 build/
 *.tmp
 art/blender/_texturas/
+__pycache__/
