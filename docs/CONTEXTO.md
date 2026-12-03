@@ -28,7 +28,7 @@ Noir melancólico, esperança amarga, dias de hoje, Louisiana: Baton Rouge, New 
 - **Fraquezas**: sol, fogo, fome com perda de controle e fé verdadeira (rara).
 - **Jogabilidade**: hubs como em Bloodlines e cenas de escolha como em Indigo Prophecy. Câmera alternada (terceira pessoa para explorar, primeira para examinar). Humanidade e Mente. Combate raro e pesado.
 
-Detalhes em `docs/notas-de-design.md` e `docs/cena-01-despertar.md`.
+Detalhes em `docs/notas-de-design.md` e `docs/cena-01-despertar.md`. **Princípios e módulos do projeto: `docs/arquitetura.md`** (perspectivas, cenários reutilizáveis, câmeras de cinema, interações contextuais, consequências persistentes). **Redesenho da Cena 1 (escolhas que mudam caminhos, 03/12/2026): `docs/cena-01-escolhas.md`** (a Clara sempre vai até o lugar das ações; consequências: procurada, quem ajuda, pistas).
 
 ## Estado atual
 - **Cena 1, "Despertar"**, jogável: `scenes/cena01.tscn` + `scripts/cena01.gd`, `scripts/ui.gd`, `scripts/player.gd`. Tem:
@@ -64,12 +64,22 @@ Detalhes em `docs/notas-de-design.md` e `docs/cena-01-despertar.md`.
 3. **Texturas gratuitas** (CC0): **feito em 03/12/2026** para pisos, paredes, teto e mármores (ver "Texturas reais" abaixo). Móveis e portas também feitos no mesmo dia. Falta: o espelho que não reflete (e metais lisos).
 4. **Sons** (Freesound, CC0): chuva no vidro, chuva aberta, trovão, sirene, salto alto em madeira e em mármore, elevador, cidade à noite, sussurro. Também um jazz noir com trompete.
 
+## Interface "cinema interativo" (03/12/2026, inspirada nas ideias de Indigo Prophecy, com visual próprio)
+O autor prefere a interface misteriosa: **sem relógio com números** e **sem mostrar quanto tempo cada ação custa** (isso tira o mistério, a tensão e o risco).
+- **Barra de tempo** (`ui.set_timer`): linha fina no alto que encolhe para o centro e muda de azul (seguro) para vermelho (risco), piscando no último quarto. Quando uma ação gasta tempo, a barra desce devagar e a tela mostra só "· · ·".
+- **Marcadores** (`scripts/ui_marcas.gd`): losango fino que respira sobre cada objeto visível a até 5 m; o mais perto fica maior, com o nome e um "E". Substituiu o texto "[E] ..." de baixo.
+- **Gestos** (`scripts/ui_leque.gd`, `ui.gesto(...)`): cada opção é uma seta curva saindo do centro numa direção. O ponteiro some; mover o mouse desenha um rastro dourado a partir do centro, a seta daquela direção se preenche de vermelho, e ao completar ~120 px de movimento a ação acontece (mouse parado: o rastro volta ao centro). Um toque em WASD/setas também escolhe; números 1-9 também. Usado nas ações dos objetos e na crise; com tempo, um anel vermelho se fecha no centro (sem escolha = -1, a Clara congela). O menu de idioma e a tela final continuam com o painel antigo (`ui.choose`).
+- **Dois círculos** (`scripts/ui_circulos.gd`) no lugar das letras da sequência de ação: círculo da esquerda = WASD, da direita = setas; o pedaço aceso diz a direção e o lado; anel de tempo em volta.
+- **Câmera de segurança** (`_cftv()` em `cena01.gd`): quando as sirenes tocam, uma janelinha 320x180 no canto mostra o corredor do prédio (SubViewport com câmera própria, filtro `shaders/cftv.gdshader`: preto e branco, chiado, linhas). Desliga nas saídas, na captura e no final. Um mostrador âmbar (Label3D) sobre o elevador sobe do andar 1 ao 14 enquanto a polícia chega.
+- Texto novo: `GESTURE_HINT` (4 idiomas).
+
 ## Texturas reais do apartamento (03/12/2026)
 13 materiais CC0 do AmbientCG, em 1K JPG, baixados direto do site para `04_texturas/AmbientCG/<ID>/` (pasta fora do Git; o `.glb` gerado já leva as imagens). `art/blender/apartamento.py` monta cada material com `pbr()`: cor + relevo (NormalGL) + aspereza (reduzida a 512). Se a pasta não existir, volta às texturas procedurais antigas.
 - Pisos: suíte WoodFloor064 (madeira escura), sala WoodFloor051 (tacos, tingidos de nogueira), escritório WoodFloor043 (tábuas velhas), **hall Tiles074 (xadrez de mármore preto e branco)**, banheiro Tiles138 (azulejo preto), sacada Tiles141, corredor Carpet015 (carpete vermelho de hotel).
 - Paredes: reboco Plaster001 tingido com a cor de cada cômodo (cor média da textura antiga); externa Concrete034; banheiro Tiles107 (azulejo branco envelhecido); teto Plaster007 escurecido.
 - Mármores: tampo Marble012 (branco), mármore negro Marble006.
 - Móveis (mesma data): madeira escura Wood051 (móveis e folhas das portas), madeira clara Wood049 (espreguiçadeiras, tábua), veludo Fabric030 tingido de vinho e de verde (cama, sofá, poltronas, cortinas, edredom), linho Fabric036 (lençol, travesseiros), couro Leather030 (bolsa, cadeira, banquetas). Todos tingidos com a cor que o material já tinha. `pbr(..., escala=N)` repete a textura N vezes (via nó Mapping, que vira KHR_texture_transform no glTF): tecidos 6 a 8, couro 6, madeira 2. Metais, vidro, louça e rodapé continuam com cor lisa.
+- Coberta da cama refeita: dobras só para cima, espessura para fora (não deixa o lençol aparecer), e a sobra cai na vertical rente à lateral leste e ao pé da cama; a colisão da cama (`cama` na planta) cresceu para cobrir a parte caída.
 - Relevo e aspereza reduzidos a 512 dentro do `.glb`: o arquivo ficou com 15 MB (antes das texturas: 4,7 MB).
 - Aviso no editor ao importar: "Parse Error: Busy ... ambientcg/browser_widget.tscn" (conflito do AmbientCG com o Dialogue Manager ao carregarem juntos). Não afeta o jogo.
 

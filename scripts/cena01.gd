@@ -12,13 +12,31 @@ var player
 var ui
 var view_cam: PhantomCamera3D   # posição de câmera para closes e cenas (ver _view)
 var _vista := 0                 # conta as idas ao close, para esconder a Clara só no fim da viagem
-var hum := 7
-var mente := 70.0
-var fome := 80.0
-var flags := {}
-var lineage := ""
-var witness := false
-var exit_route := ""
+var andar_lbl: Label3D          # mostrador de andar sobre o elevador (sobe com a polícia)
+var cftv_vp: SubViewport        # câmera de segurança do corredor, mostrada no canto da tela
+# Atributos, marcas e desfecho moram no Estado (scripts/estado.gd, autoload), que vale para o
+# jogo todo. Estes nomes são só atalhos, para o código da cena continuar igual.
+var hum: int:
+	get: return Estado.hum
+	set(v): Estado.hum = v
+var mente: float:
+	get: return Estado.mente
+	set(v): Estado.mente = v
+var fome: float:
+	get: return Estado.fome
+	set(v): Estado.fome = v
+var flags: Dictionary:
+	get: return Estado.marcas
+	set(v): Estado.marcas = v
+var lineage: String:
+	get: return Estado.linhagem
+	set(v): Estado.linhagem = v
+var witness: bool:
+	get: return Estado.testemunha
+	set(v): Estado.testemunha = v
+var exit_route: String:
+	get: return Estado.rota
+	set(v): Estado.rota = v
 var time_left := 360.0
 var timer_on := false
 var locked := true
@@ -51,6 +69,7 @@ var dialogo: Resource = load("res://data/dialogos/cena01.dialogue")
 
 func _ready() -> void:
 	randomize()
+	Estado.novo_jogo()   # a Cena 1 é o começo do jogo: zera o que a jogadora fez
 	_inputs()
 	_environment()
 	_level()
@@ -59,6 +78,7 @@ func _ready() -> void:
 	_rain()
 	_noir_props()
 	_film()
+	_mostrador_elevador()
 	player = PlayerScript.new()
 	add_child(player)
 	set_look(noir)
@@ -131,25 +151,41 @@ func _process(dt: float) -> void:
 		var falha := fmod(_t, 7.3) < 0.12 or fmod(_t + 2.1, 11.0) < 0.07
 		neon.light_energy = 0.0 if falha else 2.2 + 0.25 * sin(_t * 31.0)
 	current = null
+	var perto: Array = []   # o que a Clara vê a até 5 m: ganha um marcador discreto
 	if free:
 		var best := 99.0
 		for it in inters:
 			var d := Vector2(player.global_position.x - it.pos.x, player.global_position.z - it.pos.z).length()
-			if d < it.radius and d < best and (it.has("door") or _has_actions(it)) and _can_see(it):
+			if d > 5.0 or not (it.has("door") or _has_actions(it)) or not _can_see(it):
+				continue
+			perto.append(it)
+			if d < it.radius and d < best:
 				best = d
 				current = it
 		_zones()
-	var label := ""
-	if current != null:
-		if current.has("door"):
-			label = tr("DOOR_LOCKED") if current.door.locked else (tr("DOOR_CLOSE") if current.door.open else tr("DOOR_OPEN"))
-		else:
-			label = tr(current.title)
-	ui.prompt(("[E]  " + label) if label != "" else "")
+	var cam := get_viewport().get_camera_3d()
+	var lista: Array = []
+	for it in perto:
+		if cam == null or cam.is_position_behind(it.pos):
+			continue
+		var txt := ""
+		if it == current:
+			if it.has("door"):
+				txt = tr("DOOR_LOCKED") if it.door.locked else (tr("DOOR_CLOSE") if it.door.open else tr("DOOR_OPEN"))
+			else:
+				txt = tr(it.title)
+		lista.append({"p": cam.unproject_position(it.pos), "ativo": it == current, "txt": txt})
+	ui.marcas.mostrar(lista)
+	ui.prompt("")
+	if andar_lbl != null:
+		# o elevador sobe com a polícia: do térreo (1) à cobertura (14) durante as sirenes
+		var andar := 1 if not police_on else clampi(1 + int((120.0 - time_left) / 120.0 * 13.0), 1, 14)
+		andar_lbl.text = str(andar)
 	if free and timer_on:
 		if time_left <= 120.0 and not siren_said:
 			siren_said = true
 			police_on = true
+			_cftv()
 			falar("sirenes")
 		elif time_left <= 0.0:
 			_caught()
@@ -220,12 +256,12 @@ func _open(it: Dictionary) -> void:
 		if a.get("done", false) or (a.has("cond") and not a.cond.call()):
 			continue
 		acts.append(a)
-		labels.append(tr(a.label) + (("   (%d s)" % a.cost) if a.cost > 0 else ""))
+		labels.append(tr(a.label))   # sem mostrar quanto tempo custa: o risco fica escondido
 	labels.append(tr("BACK"))
 	player.face(it.pos)
 	if it.has("view"):
 		_view(it.view[0], it.view[1])
-	ui.choose(tr(it.title), labels, func(i: int) -> void:
+	ui.gesto(tr(it.title), labels, func(i: int) -> void:
 		if i < 0 or i >= acts.size():
 			_close()
 			return
@@ -234,7 +270,7 @@ func _open(it: Dictionary) -> void:
 			a["done"] = true
 		if a.cost > 0:
 			time_left -= a.cost
-			ui.busy(tr("BUSY") % a.cost, 0.9, a.fn)
+			ui.busy("· · ·", 0.9, a.fn)   # o tempo passa, mas sem número
 		else:
 			a.fn.call()
 	)
@@ -407,6 +443,7 @@ func _x_sacada() -> void:
 
 
 func _exit(route: String) -> void:
+	_fim_cftv()
 	timer_on = false
 	locked = true
 	exit_route = route
@@ -420,6 +457,7 @@ func _exit(route: String) -> void:
 
 
 func _caught() -> void:
+	_fim_cftv()
 	timer_on = false
 	locked = true
 	police_on = true
@@ -446,7 +484,7 @@ func _crisis_choice(who: String) -> void:
 	]
 	if who == "porta":
 		opts.append(tr("OPT_JUMP"))
-	ui.choose(tr("DECIDE"), opts, func(i: int) -> void: _crisis_result(who, i), 10.0)
+	ui.gesto(tr("DECIDE"), opts, func(i: int) -> void: _crisis_result(who, i), 10.0)
 
 
 func _crisis_result(who: String, i: int) -> void:
@@ -488,6 +526,7 @@ func _jump_result(ok: bool) -> void:
 
 
 func _ending() -> void:
+	_fim_cftv()
 	timer_on = false
 	locked = true
 	police_on = true
@@ -709,6 +748,44 @@ func light(pos: Vector3, c: Color, energy: float, rng: float, shadow := false) -
 	l.shadow_enabled = shadow
 	add_child(l)
 	return l
+
+
+func _mostrador_elevador() -> void:
+	# números âmbar sobre a porta do elevador (o modelo só tem a placa acesa, sem números)
+	andar_lbl = Label3D.new()
+	andar_lbl.text = "1"
+	andar_lbl.font_size = 48
+	andar_lbl.pixel_size = 0.0022
+	andar_lbl.modulate = Color(1.0, 0.62, 0.2)
+	andar_lbl.outline_size = 0
+	andar_lbl.position = Vector3(10.0, 2.4, 20.815)
+	andar_lbl.rotation_degrees.y = 180.0   # de frente para o corredor
+	add_child(andar_lbl)
+
+
+func _cftv() -> void:
+	# Quando as sirenes tocam: uma câmera de segurança do corredor aparece no canto da tela,
+	# mostrando o elevador subindo e a porta do apartamento. Imagem pequena (320x180) para não
+	# pesar; o filtro de TV antiga fica em shaders/cftv.gdshader.
+	if cftv_vp != null:
+		return
+	cftv_vp = SubViewport.new()
+	cftv_vp.size = Vector2i(320, 180)
+	cftv_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(cftv_vp)
+	var c := Camera3D.new()
+	c.fov = 78
+	cftv_vp.add_child(c)
+	c.position = Vector3(3.6, 2.75, 18.35)
+	c.look_at(Vector3(10.0, 1.1, 20.6), Vector3.UP)
+	c.current = true
+	ui.mostrar_pip(cftv_vp.get_texture(), "CAM 03 · 2F CORR")
+
+
+func _fim_cftv() -> void:
+	ui.esconder_pip()
+	if cftv_vp != null:
+		cftv_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 
 func _film() -> void:

@@ -561,18 +561,39 @@ def suite():
         t = box("Travesseiro", (x, 0.76, 0.42), (0.72, 0.16, 0.42), LINHO, bevel=0.07, seg=4, sub=1)
         girar(t, ang, (x, 0, 0.42))
     # edredom amarrotado, puxado para o lado leste
+    # O colchão vai de x 2.95 a 5.05 e de z 0.15 a 2.35, com o topo em 0.68. A coberta fica
+    # sempre ACIMA dele (dobras só para cima, espessura para fora) e o que sobra cai na vertical,
+    # rente à lateral leste e ao pé da cama (dentro da área sólida da cama: a Clara não atravessa).
     bpy.ops.mesh.primitive_grid_add(x_subdivisions=36, y_subdivisions=36, size=1)
     du = _new(bpy.context.object, VELUDO, "Edredom")
     du.scale = (1.7, 1.9, 1)
     bpy.ops.object.transform_apply(scale=True)
+    X0, LADO, PE, TOPO = 4.7, 5.07, 2.37, 0.705
     for v in du.data.vertices:
-        x = v.co.x
-        borda = max(0.0, x - 0.35)
-        v.co.z = 0.7 - borda * 0.9 + 0.035 * math.sin(v.co.y * 11 + x * 5) + random.uniform(0, 0.01)
-        v.co.z = max(v.co.z, 0.05)
-    du.location = g2b(4.7, 0, 1.55)
+        X = X0 + v.co.x            # posição na cama (coordenadas do Godot, antes do deslocamento)
+        Z = 1.55 - v.co.y
+        # dobras: duas ondas inclinadas, só para cima, mais um pouco de acaso
+        dobra = (0.022 * (0.5 + 0.5 * math.sin(v.co.y * 8.5 + v.co.x * 5.0))
+                 + 0.012 * (0.5 + 0.5 * math.sin(v.co.y * 21.0 - v.co.x * 13.0))
+                 + random.uniform(0.0, 0.004))
+        cai_lado = max(0.0, X - LADO)
+        cai_pe = max(0.0, Z - PE)
+        cai = max(cai_lado, cai_pe)
+        h = TOPO + dobra * (1.0 - min(1.0, cai * 6.0))
+        # perto da borda, a coberta já começa a arredondar para baixo
+        h -= 0.03 * max(0.0, 1.0 - (LADO - X) / 0.08) if X < LADO else 0.0
+        if cai > 0.0:
+            h = TOPO - 0.03 - cai * 1.1
+            X = min(X, LADO + 0.02 + 0.015 * math.sin(v.co.y * 10.0))
+            Z = min(Z, PE + 0.02 + 0.015 * math.sin(v.co.x * 10.0))
+        v.co.x = X - X0
+        v.co.y = 1.55 - Z
+        v.co.z = max(h, 0.12)
+    du.location = g2b(X0, 0, 1.55)
     bpy.ops.object.transform_apply(location=True)
-    du.modifiers.new("esp", "SOLIDIFY").thickness = 0.04
+    esp = du.modifiers.new("esp", "SOLIDIFY")
+    esp.thickness = 0.03
+    esp.offset = 1.0           # cresce para fora (para cima), nunca para dentro do colchão
     sd = du.modifiers.new("sub", "SUBSURF")
     sd.levels = 1
     bpy.ops.object.shade_smooth()

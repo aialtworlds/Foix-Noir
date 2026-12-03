@@ -7,6 +7,10 @@ const ACCENT := Color(0.80, 0.16, 0.24)
 
 var fade: ColorRect
 var timer_lbl: Label
+const TEMPO_LARG := 420.0
+var tempo_fundo: ColorRect
+var tempo_barra: ColorRect      # barra de tempo: encolhe para o centro, do azul (seguro) ao vermelho (risco)
+var _tempo_vis := 1.0           # fração mostrada (persegue a real devagar: dá para "ver" o tempo gasto)
 var prompt_lbl: Label
 var hint_lbl: Label
 var busy_lbl: Label
@@ -26,6 +30,13 @@ var stat_box: VBoxContainer
 var stat_bars := {}
 var stat_labels := {}
 var again_btn: Button
+var leque        # escolha em leque/gestos (ui_leque.gd)
+var marcas       # marcadores sobre os objetos (ui_marcas.gd)
+var circulos     # sequência de ação com dois círculos (ui_circulos.gd)
+var pip_box: PanelContainer   # janela da câmera de segurança no canto
+var pip_img: TextureRect
+var pip_lbl: Label
+var _leque_cb := Callable()
 
 var _queue: Array = []
 var _mono_cb := Callable()
@@ -45,15 +56,26 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
+	marcas = preload("res://scripts/ui_marcas.gd").new()
+	root.add_child(marcas)
+
 	stat_box = VBoxContainer.new()
 	_anchor(stat_box, 0, 0, 0, 0, 18, 16, 300, 110)
 	root.add_child(stat_box)
 
-	timer_lbl = _label(40, INK)
-	timer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_anchor(timer_lbl, 0.5, 0, 0.5, 0, -140, 10, 140, 64)
+	timer_lbl = _label(40, INK)   # (não aparece mais: o tempo é a barra abaixo)
 	timer_lbl.visible = false
-	root.add_child(timer_lbl)
+	tempo_fundo = ColorRect.new()
+	tempo_fundo.color = Color(1, 1, 1, 0.06)
+	_anchor(tempo_fundo, 0.5, 0, 0.5, 0, -TEMPO_LARG / 2.0, 22, TEMPO_LARG / 2.0, 26)
+	tempo_fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tempo_fundo.visible = false
+	root.add_child(tempo_fundo)
+	tempo_barra = ColorRect.new()
+	_anchor(tempo_barra, 0.5, 0, 0.5, 0, -TEMPO_LARG / 2.0, 22, TEMPO_LARG / 2.0, 26)
+	tempo_barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tempo_barra.visible = false
+	root.add_child(tempo_barra)
 
 	prompt_lbl = _label(22, INK)
 	prompt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -106,7 +128,7 @@ func _ready() -> void:
 	root.add_child(choice_panel)
 
 	qte_panel = _panel()
-	_anchor(qte_panel, 0.5, 0.5, 0.5, 0.5, -280, -110, 280, 110)
+	_anchor(qte_panel, 0.5, 0.5, 0.5, 0.5, -260, -130, 260, 130)
 	var qv := VBoxContainer.new()
 	qv.alignment = BoxContainer.ALIGNMENT_CENTER
 	qv.add_theme_constant_override("separation", 14)
@@ -114,14 +136,39 @@ func _ready() -> void:
 	qte_title = _label(30, ACCENT)
 	qte_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	qv.add_child(qte_title)
-	qte_keys = HBoxContainer.new()
-	qte_keys.alignment = BoxContainer.ALIGNMENT_CENTER
-	qte_keys.add_theme_constant_override("separation", 12)
-	qv.add_child(qte_keys)
-	qte_bar = _bar(ACCENT)
-	qv.add_child(qte_bar)
+	qte_keys = HBoxContainer.new()   # (não usado; ficou para compatibilidade)
+	circulos = preload("res://scripts/ui_circulos.gd").new()
+	qv.add_child(circulos)
+	qte_bar = _bar(ACCENT)          # o tempo agora é o anel em volta do círculo ativo
 	qte_panel.visible = false
 	root.add_child(qte_panel)
+
+	# janela da câmera de segurança (canto superior direito), aparece com as sirenes
+	pip_box = _panel()
+	_anchor(pip_box, 1, 0, 1, 0, -372, 16, -16, 236)
+	var pv := VBoxContainer.new()
+	pip_box.add_child(pv)
+	pip_lbl = _label(13, Color(0.85, 0.25, 0.25))
+	pv.add_child(pip_lbl)
+	pip_img = TextureRect.new()
+	pip_img.custom_minimum_size = Vector2(320, 180)
+	pip_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pip_img.stretch_mode = TextureRect.STRETCH_SCALE
+	var sh := ShaderMaterial.new()
+	sh.shader = load("res://shaders/cftv.gdshader")
+	pip_img.material = sh
+	pv.add_child(pip_img)
+	pip_box.visible = false
+	root.add_child(pip_box)
+
+	leque = preload("res://scripts/ui_leque.gd").new()
+	root.add_child(leque)
+	leque.escolhido.connect(func(i: int) -> void:
+		var cb := _leque_cb
+		_leque_cb = Callable()
+		if cb.is_valid():
+			cb.call(i)
+	)
 
 	end_panel = _panel()
 	_anchor(end_panel, 0.15, 0.07, 0.85, 0.93, 0, 0, 0, 0)
@@ -152,9 +199,11 @@ func _process(dt: float) -> void:
 			_pick(-1)
 	if not _q.is_empty():
 		_q["t"] -= dt
-		qte_bar.value = maxf(0.0, _q["t"] / _q["step"] * 100.0)
+		circulos.frac = maxf(0.0, _q["t"] / _q["step"])
 		if _q["t"] <= 0.0:
 			_qend(false)
+	if pip_box.visible:
+		pip_lbl.text = ("●  " if fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.5 else "    ") + pip_lbl.get_meta("nome", "")
 
 
 func _input(e: InputEvent) -> void:
@@ -162,7 +211,7 @@ func _input(e: InputEvent) -> void:
 	if not _q.is_empty():
 		if key:
 			var k := _qmap(e.keycode)
-			if k != "":
+			if k.size() == 2:
 				_qkey(k)
 			get_viewport().set_input_as_handled()
 		return
@@ -182,7 +231,26 @@ func _input(e: InputEvent) -> void:
 # ---------- API ----------
 
 func is_busy() -> bool:
-	return mono_panel.visible or choice_panel.visible or qte_panel.visible or end_panel.visible or busy_lbl.visible
+	return mono_panel.visible or choice_panel.visible or qte_panel.visible or end_panel.visible or busy_lbl.visible or leque.visible
+
+
+## Escolha em leque (gestos). cb recebe o índice, ou -1 se o tempo acabar.
+func gesto(title: String, opts: Array, cb: Callable, timeout := 0.0) -> void:
+	_leque_cb = cb
+	marcas.mostrar([])
+	leque.abrir(title, opts, timeout, tr("GESTURE_HINT"))
+
+
+func mostrar_pip(tex: Texture2D, nome: String) -> void:
+	pip_img.texture = tex
+	pip_lbl.set_meta("nome", nome)
+	pip_box.visible = true
+	pip_box.modulate.a = 0.0
+	create_tween().tween_property(pip_box, "modulate:a", 1.0, 0.6)
+
+
+func esconder_pip() -> void:
+	pip_box.visible = false
 
 
 func say(lines: Array, cb: Callable = Callable()) -> void:
@@ -235,13 +303,16 @@ func busy(text: String, dur: float, cb: Callable) -> void:
 
 
 func qte(title: String, n: int, step: float, cb: Callable) -> void:
-	var keys := []
+	# cada passo: [lado, direção]; lado 0 = WASD (círculo da esquerda), 1 = setas (direita)
+	var passos := []
 	for i in n:
-		keys.append(["W", "A", "S", "D"][randi() % 4])
-	_q = {"seq": keys, "i": 0, "t": step, "step": step, "cb": cb}
+		passos.append([randi() % 2, randi() % 4])
+	_q = {"seq": passos, "i": 0, "t": step, "step": step, "cb": cb}
 	qte_title.text = title
+	circulos.seq = passos
+	circulos.i = 0
+	circulos.frac = 1.0
 	qte_panel.visible = true
-	_qdraw()
 
 
 func show_end(bb: String) -> void:
@@ -251,11 +322,23 @@ func show_end(bb: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func set_timer(t: float, on: bool) -> void:
-	timer_lbl.visible = on
-	var s := maxi(0, ceili(t))
-	timer_lbl.text = "%d:%02d" % [s / 60, s % 60]
-	timer_lbl.add_theme_color_override("font_color", ACCENT if t < 60.0 else INK)
+func set_timer(t: float, on: bool, total := 360.0) -> void:
+	# Sem números: uma barra fina no alto que encolhe para o centro e muda do azul ao vermelho.
+	# Quando uma ação gasta tempo, a barra desce devagar (a pessoa sente, mas não conta).
+	tempo_fundo.visible = on
+	tempo_barra.visible = on
+	if not on:
+		return
+	var alvo := clampf(t / total, 0.0, 1.0)
+	_tempo_vis = move_toward(_tempo_vis, alvo, get_process_delta_time() * 0.08) if _tempo_vis > alvo else alvo
+	var f := _tempo_vis
+	var meia := TEMPO_LARG / 2.0 * f
+	tempo_barra.offset_left = -meia
+	tempo_barra.offset_right = meia
+	var cor := Color.from_hsv(lerpf(0.6, 1.0, 1.0 - f), lerpf(0.55, 0.85, 1.0 - f), lerpf(0.85, 0.9, 1.0 - f))
+	if f < 0.25:
+		cor.a = 0.65 + 0.35 * sin(Time.get_ticks_msec() / 1000.0 * lerpf(10.0, 3.0, f / 0.25))
+	tempo_barra.color = cor
 
 
 func set_stat(stat_name: String, v: float, maxv: float, col: Color) -> void:
@@ -314,27 +397,36 @@ func _pick(i: int) -> void:
 	cb.call(i)
 
 
-func _qmap(code: int) -> String:
+func _qmap(code: int) -> Array:
+	# [lado, direção]: direção 0 cima, 1 direita, 2 baixo, 3 esquerda
 	match code:
-		KEY_W, KEY_UP:
-			return "W"
-		KEY_A, KEY_LEFT:
-			return "A"
-		KEY_S, KEY_DOWN:
-			return "S"
-		KEY_D, KEY_RIGHT:
-			return "D"
-	return ""
+		KEY_W:
+			return [0, 0]
+		KEY_D:
+			return [0, 1]
+		KEY_S:
+			return [0, 2]
+		KEY_A:
+			return [0, 3]
+		KEY_UP:
+			return [1, 0]
+		KEY_RIGHT:
+			return [1, 1]
+		KEY_DOWN:
+			return [1, 2]
+		KEY_LEFT:
+			return [1, 3]
+	return []
 
 
-func _qkey(k: String) -> void:
+func _qkey(k: Array) -> void:
 	if k == _q["seq"][_q["i"]]:
 		_q["i"] += 1
 		_q["t"] = _q["step"]
+		circulos.i = _q["i"]
+		circulos.acertou()
 		if _q["i"] >= _q["seq"].size():
 			_qend(true)
-		else:
-			_qdraw()
 	else:
 		_qend(false)
 
@@ -344,23 +436,6 @@ func _qend(ok: bool) -> void:
 	var cb: Callable = _q["cb"]
 	_q = {}
 	cb.call(ok)
-
-
-func _qdraw() -> void:
-	for c in qte_keys.get_children():
-		qte_keys.remove_child(c)
-		c.queue_free()
-	for i in _q["seq"].size():
-		var l := _label(34, DIM)
-		l.text = _q["seq"][i]
-		l.custom_minimum_size = Vector2(48, 48)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		if i < _q["i"]:
-			l.add_theme_color_override("font_color", Color(0.45, 0.8, 0.55))
-		elif i == _q["i"]:
-			l.add_theme_color_override("font_color", Color.WHITE)
-			l.add_theme_font_size_override("font_size", 44)
-		qte_keys.add_child(l)
 
 
 func _anchor(c: Control, l: float, t: float, r: float, b: float, ol: float, ot: float, orr: float, ob: float) -> void:
