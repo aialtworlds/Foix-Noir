@@ -1,0 +1,207 @@
+# Cena 1, "Despertar". Falas e narracao da Clara.
+# [ID:CHAVE] = chave em data/i18n/textos.csv (as traducoes vem de la).
+# tem("x") = a Clara ja fez a acao x; pistas() = quantas pistas a policia vai achar.
+
+~ abertura
+They say your life flashes before your eyes when you die. [ID:INTRO_1]
+I saw nothing. I woke up to the rain... and the taste of someone in my mouth. [ID:INTRO_2]
+He's lying next to me. Eyes open, staring at a ceiling he can't see anymore. [ID:INTRO_3]
+Through the wall, a neighbor is shouting into a phone\: "A fight, yes, in the penthouse. Send someone." [ID:INTRO_4]
+Six minutes. Maybe less. [ID:INTRO_5]
+=> END
+
+~ inicio
+First rule of waking up next to a dead man\: don't scream. [ID:START_1]
+Second\: find out who you are before someone else decides it for you. [ID:START_2]
+=> END
+
+~ sirenes
+Red and blue lights paint the ceiling. The sirens have stopped downstairs. [ID:SIRENS]
+=> END
+
+~ porta_trancada
+Locked. Whatever is behind it, Julian wanted it kept shut. [ID:DOOR_LOCKED_SAY]
+=> END
+
+~ zona_sala
+The party died before I did. Half-empty glasses, chairs out of place, jazz nobody's listening to anymore. [ID:ZONE_SALA]
+=> END
+
+~ zona_escritorio
+The study of a man who kept his secrets on paper. The most dangerous kind. [ID:ZONE_ESCRITORIO]
+=> END
+
+~ zona_hall
+The entryway. A round mirror, roses dying in a vase, and the front door. On the other side, the rest of the world. [ID:ZONE_HALL]
+=> END
+
+~ zona_corredor
+The building corridor. An elevator, a service stairwell, and a neighbor's door with the TV still on behind it. None of them looks safe. [ID:ZONE_CORREDOR]
+=> END
+
+~ zona_sacada
+Cold rain on my face. I should feel cold. I don't. [ID:ZONE_SACADA_1]
+Down below, Baton Rouge glows like a wound that won't close. [ID:ZONE_SACADA_2]
+=> END
+
+~ examinar
+His wallet says Julian Thibodeaux. His business card says "collector." Early forties, tie loosened like a man expecting a long night. [ID:EXAM_1]
+Two marks on his neck. Small, clean, precise. Nobody dies like this by accident. [ID:EXAM_2]
+The worst part is I know exactly what they are. [ID:EXAM_3]
+=> END
+
+~ beber
+I tell myself it's just to understand. A lie. [ID:DRINK_1]
+His blood is cold and thick, and it's still the best thing I've ever tasted. That I can remember, anyway. [ID:DRINK_2]
+When I stop, my hands are steady for the first time tonight. I hate that. [ID:DRINK_3]
+=> END
+
+~ esconder
+He weighs more dead than he should have alive. Or I'm the one who got stronger. [ID:HIDE_1]
+The shower curtain closes like an eyelid. [ID:HIDE_2]
+=> END
+
+~ lencol
+I roll up the sheet like folding a flag after a funeral. [ID:SHEET_1]
+Too much blood for one person. Either he bled a lot, or it wasn't all his. [ID:SHEET_2]
+=> END
+
+~ bolsa
+A small black purse. Expensive. Inside\: red lipstick, loose cash, no ID. [ID:BAG_1]
+And a phone. Dead. Like me. [ID:BAG_2]
+If anything here has answers, its battery is dead. [ID:BAG_3]
+=> END
+
+~ espelho
+A pale woman stares back at me. Dark hair, wine-red dress, a smear of lipstick at the corner of her mouth. [ID:MIRROR_1]
+I open my mouth. The canines are longer than they should be. Sharp as a promise. [ID:MIRROR_2]
+I would have liked her. I would have been afraid of her, too. [ID:MIRROR_3]
+=> END
+
+~ pulso
+Two fingers on my neck. I wait. [ID:PULSE_1]
+Nothing. My skin is as cold as the marble sink. [ID:PULSE_2]
+Dead, then. But the dead shouldn't be hungry. [ID:PULSE_3]
+=> END
+
+~ convite
+Heavy paper, gold lettering\: "An evening in honor of the Baron. Dark attire. Absolute discretion." [ID:INV_1]
+Baron. Of what? The word smells of something old. [ID:INV_2]
+=> END
+
+~ quadro
+A woman seen from behind, in the rain, in a wine-red dress. My dress. [ID:PAINT_1]
+Someone painted me leaving. Maybe that's what I did my whole life. [ID:PAINT_2]
+In the corner, in dark paint\: "Élodie. New Orleans." [ID:PAINT_3]
+=> END
+
+~ colecao
+Dozens of paintings. Julian collected beautiful, expensive things. [ID:COLL_1]
+I was probably one of them. [ID:COLL_2]
+=> END
+
+~ musica
+The jazz dies in the middle of a trumpet solo. [ID:MUSIC_1]
+The silence is worse. Now I can hear the city, and the city is coming. [ID:MUSIC_2]
+=> END
+
+~ gravacao
+Hallway camera, 10:40 p.m. A woman walks in on Julian's arm. Laughing. Wine-red dress. [ID:REC_1]
+It's me. Alive, flushed, laughing at some joke I'll never remember. [ID:REC_2]
+She was laughing. I don't remember ever laughing. [ID:REC_3]
+=> END
+
+~ apagar
+Select all. Delete. Confirm. [ID:ERASE_1]
+It's strange, erasing the only proof I was ever happy. [ID:ERASE_2]
+=> END
+
+~ caderno
+Julian's handwriting is elegant and hurried. [ID:NOTE_1]
+"Buy É.'s portrait at any price. The girl in the painting was here. She doesn't remember me." [ID:NOTE_2]
+Doesn't remember me. Did he write that before or after I forgot? [ID:NOTE_3]
+=> END
+
+~ crise_porteiro
+In the service lobby, the night doorman looks up from his phone. An old man with white hair. [ID:CR_DOOR_1]
+"Miss? Didn't you go up with Mr. Thibodeaux?" He recognizes me. He'll remember. [ID:CR_DOOR_2]
+=> END
+
+~ crise_policial
+The elevator doors open on the ground floor. A young cop, soaked, hand on his holster. [ID:CR_COP_1]
+"Ma'am, stop right there. You coming down from the penthouse?" [ID:CR_COP_2]
+=> END
+
+~ crise_porta
+Too late. The elevator doors open onto the hall. Boots on marble. [ID:CR_CAUGHT_1]
+"Baton Rouge Police! Nobody move!" [ID:CR_CAUGHT_2]
+=> END
+
+~ congelou
+I freeze. He looks at me, I look back, and for one endless second neither of us is anything at all. [ID:FREEZE_1]
+Then I run. He'll remember my face for the rest of his life. [ID:FREEZE_2]
+=> END
+
+~ r_andros
+I don't remember deciding. One moment he's in front of me; the next he's on the floor, groaning, and I'm already out on the street. [ID:R_ANDROS_1]
+My hands aren't shaking. They should be. [ID:R_ANDROS_2]
+=> END
+
+~ r_saparava
+I smile, and the smile isn't mine. His eyes waver, searching for something that isn't there. [ID:R_SAPARAVA_1]
+By the time he blinks, I'm gone. He'll swear he saw a ghost. [ID:R_SAPARAVA_2]
+=> END
+
+~ r_arcani
+"Forget." The word comes out tasting of iron. [ID:R_ARCANI_1]
+He obeys like a man falling asleep on his feet. I walk out the front door. [ID:R_ARCANI_2]
+=> END
+
+~ r_etemmu
+A cold voice from upstairs whispers in my ear\: "Left. Through the garage." [ID:R_ETEMMU_1]
+Julian. I take orders from a dead man, and the dead man is right. [ID:R_ETEMMU_2]
+=> END
+
+~ pulo
+Twenty feet to the fire escape next door. The rain makes everything slick. [ID:JUMP_1]
+A living person wouldn't try this. [ID:JUMP_2]
+=> END
+
+~ pulo_ok
+I land on the wet iron with a crack that should have broken something in me. It didn't. [ID:JUMP_OK]
+=> END
+
+~ pulo_caiu
+My fingers slip. The world spins. [ID:JUMP_FAIL_1]
+I hit the alley asphalt. Something snaps. I get up anyway, and that's what scares me most. [ID:JUMP_FAIL_2]
+=> END
+
+~ taca
+A glass with the exact print of my lips. Whoever drank from it still had a name. [ID:GLASS_1]
+if tem("bolsa")
+	Into the purse it goes. [ID:GLASS_BAG]
+else
+	I tuck it into my dress. Elegance is for people with time. [ID:GLASS_NOBAG]
+=> END
+
+~ r_janos
+if tem("bolsa")
+	"You never saw me." Crumpled bills change hands. [ID:R_JANOS_BAG]
+else
+	"Nobody needs to know anything. Everybody wins." He hesitates, and hesitating is already saying yes. [ID:R_JANOS]
+Everything has a price. I know that better than I should. [ID:R_JANOS_2]
+=> END
+
+~ final
+Baton Rouge rain doesn't wash anything away. It just spreads it around. [ID:END_1]
+if pistas() <= 1
+	I got out clean. Almost. Clean is a word I'm not sure fits me anymore. [ID:END_CLEAN]
+elif pistas() <= 3
+	I left pieces of myself up there. Someone will put them together. [ID:END_SOME]
+else
+	I left behind a trail a blind man could follow. [ID:END_MANY]
+if tem("quadro")
+	Élodie. New Orleans. It's all I have. It's more than I had when I woke up. [ID:END_ELODIE]
+else
+	No name. No direction. Just hunger. [ID:END_NOTHING]
+=> END

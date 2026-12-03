@@ -5,9 +5,18 @@ Leia este arquivo primeiro. Ele resume tudo o que foi decidido nas conversas com
 ## Como trabalhar com o autor
 - Conversa em **português**. Os textos do jogo nascem em **inglês** (original) e vão para a tabela com PT-BR, ES e FR (`data/i18n/textos.csv`). Nunca escrever texto de jogo direto em português no código.
 - O autor prefere **perguntas clicáveis** (opções) quando há decisões a tomar.
-- **Qualidade alvo: realismo.** A referência é a imagem da Élodie que o autor enviou: foto realista, com pele, sardas e cabelo com volume. Não entregar nada com cara de boneco ou de "lego". Antes de mostrar qualquer resultado, comparar com a referência.
+- **Direção visual: estilo noir assumido** (decidido em 02/12/2026, substitui a meta de realismo fotográfico). Personagens mais simples, com a atmosfera vindo da luz: sombras duras, contraluz, chuva, rostos parcialmente na penumbra. Nada com cara de "lego" ou de boneco de plástico: o simples tem que parecer intencional. A imagem da Élodie (`docs/referencias/elodie_tpose.png`) continua valendo como referência de **design** da personagem (rosto, sardas, cabelo), não de nível de detalhe.
+- **Explicar de forma muito simples**, com comparações do dia a dia e sem jargão técnico.
+- **Sem orçamento**: só ferramentas e recursos gratuitos. Não sugerir opções pagas, nem "baratas".
 - Não usar uma ferramenta já reconhecida como inadequada. O MakeHuman/MPFB foi descartado para personagens.
-- O autor não tem experiência em programação e usa um notebook simples (Windows). A engine é **Godot 4.4**, e o Blender roda por script.
+- O autor não tem experiência em programação. A engine é **Godot 4.4**, e o Blender roda por script.
+
+## Hardware do autor (limita tudo)
+Notebook com Intel Core i5-3317U (2 núcleos), **4 GB de RAM** e **Intel HD 4000** (2012, sem Vulkan). Consequências:
+- Só o renderizador **GL Compatibility** do Godot. O Forward+ não roda.
+- Blender instalado é o **5.2** (não o 4.2). Renderizar por GPU (EEVEE, Workbench) em modo `-b` trava; usar **Cycles na CPU**.
+- Unreal Engine e **MetaHuman estão fora**: pedem 32 GB de RAM e uma GPU de 8 GB. Avaliado em 02/12/2026.
+- Os modelos da Meshy (imagem para 3D) saem como "estátuas": peça única, sem esqueleto, sem expressões, pesados (70 a 240 mil triângulos) e com textura "picotada". Servem no máximo como referência de formato.
 
 ## A história (resumo)
 Noir melancólico, esperança amarga, dias de hoje, Louisiana: Baton Rouge, New Orleans e a cidade fictícia de New Foix.
@@ -30,20 +39,41 @@ Detalhes em `docs/notas-de-design.md` e `docs/cena-01-despertar.md`.
   - crise com escolha cronometrada (linhagem provisória);
   - QTE;
   - resumo final.
+- **Planta nova (03/12/2026)**, com a divisão de cômodos tirada de uma planta da Meshy (o modelo da Meshy em si não serve: peça única, sem textura, pesado). Apartamento de 13 × 18 m:
+  - em cima (norte), da esquerda para a direita: escritório (câmeras), banheiro e suíte (Clara acorda aqui); o banheiro só tem porta pela suíte;
+  - no meio: circulação e sala (bar e quadro da Élodie na parede oeste, aparador com a coleção na parede norte), com a **sacada a leste**, atrás de um vidro com persiana; o prédio vizinho com o neon fica a leste;
+  - embaixo: cozinha americana (canto sudeste), hall de entrada e dois quartos **trancados** (Hóspedes e Quarto: dizem "Porta trancada" e não abrem; podem guardar algo no futuro);
+  - fora: **corredor do prédio** ao sul (z 18 a 21), com o elevador, a escada de serviço e a porta do vizinho.
+  - 7 portas na lista `doors` da planta, que abrem com E e têm colisão; `"locked": true` tranca uma porta. Ideia em aberto: a faca fora do lugar na tábua da ilha pode virar pista.
+  - No Blender, os móveis antigos foram reaproveitados com `desloc(dx, dz)`, que move um grupo inteiro.
 - **Apartamento modelado no Blender por script**: `art/blender/apartamento.py` e `art/blender/texturas.py`, que geram `assets/models/apartamento.glb`. A planta compartilhada com as colisões do Godot está em `data/cena01_layout.json`.
 - **Multilíngue**: `data/i18n/textos.csv` com EN, PT_BR, ES e FR, e escolha de idioma na abertura. ES e FR precisam de revisão nativa.
-- **Personagens**: Clara e Julian ainda são **provisórios**, feitos de formas simples. Tentativa com MPFB descartada pela qualidade (o script `art/blender/personagens.py` fica só como referência de esqueleto Mixamo).
-- **Renderizador**: hoje é o GL Compatibility, que limita o realismo. Avaliar Forward+ no PC, com Compatibility como opção para máquinas fracas.
+- **Clara (03/12/2026), caminho atual**: gerada INTEIRA na Tripo, numa peça só (imagem por 40 créditos + modelo 3D por 40; referência em `02_personagens/Clara/referencia_v1.png`, cabelo preto chanel, vestido vinho, meia-calça, salto vermelho). **Rig feito pelo Auto Rig da própria Tripo** (20 créditos, esqueleto Mixamo de 55 ossos com dedos): deforma muito melhor que o meu rig por script. `art/blender/preparar_rig_tripo.py` põe na altura (1,70 m), tira a esfera auxiliar que o importador cria e testa uma pose. Saída `assets/personagens/clara.glb` (28 mil triângulos, 1,5 MB, textura 2K). O rig por script (`art/blender/riggar_personagem.py`) fica como reserva; deformava mal ombros e pernas. Créditos da Tripo depois disso: 158.
+  - **Animações (03/12/2026)**: da aba Animate da Tripo, as 3 que ela deixa exportar de graça: `wait` (parada, mão na cintura, 6 s), `walk` (2,3 s) e `run` (1,25 s), com "Animation stay in Place". O arquivo animado é `02_personagens/Clara/clara_vestido_vinho_animada_tripo.glb`; `preparar_rig_tripo.py` mede a altura na pose de repouso, guarda a escala no objeto raiz (não "assa", senão os passos ficam pequenos), remove a esfera auxiliar e zera o deslocamento horizontal do quadril (a corrida vinha 88 cm à frente). Conferido no Godot: as três ficam no lugar.
+  - **No jogo (03/12/2026)**: `scripts/player.gd` carrega `clara.glb` (girado 180°: o modelo olha para +Z) no lugar do boneco de formas. Parada toca `wait`, WASD toca `walk` (1,6 m/s) e **Shift** toca `run` (3,6 m/s), com mistura de 0,25 s entre elas. Ação `run` em `cena01.gd`; texto HINT atualizado nos 4 idiomas. Ainda sem física de cabelo/vestido e sem boca que mexe. Plano de troca de roupa (só a Clara): mesma cabeça + corpos vestidos diferentes, todos no mesmo esqueleto; os outros personagens são peça única.
+- A tentativa anterior (Frankenstein de peças avulsas da Tripo, abaixo) ficou feia e foi abandonada.
+- **Personagem base feminina (03/12/2026)**: `assets/personagens/base_feminina.glb`, montada e riggada por `art/blender/montar_feminina.py` a partir das peças da Tripo em `02_personagens/Tripo_Feminina/` (corpo de lingerie, cabeça careca, mãos; antebraços e pés vêm dos "módulos articulados", porque o corpo da Tripo termina no cotovelo e no tornozelo). 1,68 m, 31 mil triângulos, 2,2 MB, 8 peças separadas (dá para trocar cabeça e mãos) num esqueleto de 53 ossos com nomes do Mixamo, incluindo 3 ossos por dedo e polegar (no Godot o ":" vira "_", igual aos arquivos do Mixamo). Palmas viradas para as coxas. O antebraço entra mais fino e fundo no braço para esconder o encaixe, mas ainda se vê um "degrau" no cotovelo. Pesos do corpo suavizados (sentada dobra sem rasgar) e ponta do braço afinada até o antebraço (cotovelo sem degrau). Ainda não está no jogo.
+- **Roupa (teste, 03/12/2026)**: vestido midi da Meshy (`02_personagens/Roupas/Draped_Midi_Dress/`), emagrecido de 3 milhões para 12 mil triângulos por `art/blender/vestido_leve.py` (em etapas de 10x: assim cabe em 4 GB; o mesmo truque deve servir para os 3 gigantes da Meshy que ficaram de fora). `art/blender/vestir_feminina.py` ajusta altura e largura ao corpo, empurra o tecido para fora da pele, pinta de cetim vinho fosco (cor lisa: o vestido não tem UV/textura), copia os pesos do corpo (a saia segue 45% o quadril para não rasgar entre as pernas) e apaga a pele que fica coberta. Saída: `assets/personagens/base_feminina_vestido.glb` (9 peças, 2,4 MB). Ainda aparece o sutiã cinza no decote e uma manchinha no quadril; sentada, a saia estica (sem simulação de tecido).
+- **Personagens**: a Clara já é o modelo da Tripo (acima). Julian ainda é **provisório**, feito de formas simples. Tentativa com MPFB descartada pela qualidade (o script `art/blender/personagens.py` fica só como referência de esqueleto Mixamo).
+- **Renderizador**: GL Compatibility, o único que roda no notebook do autor.
+- **Pastas de assets** (feito em 02/12/2026): `01_referencias` a `08_creditos` na raiz do repositório, cada uma com `.gdignore` para o Godot não importar o material bruto. O que entra no jogo vai para `assets/`. Em 02/12/2026 foi criada a `09_cenario` (rua, objetos, pedra_e_estatuas) e entraram 36 modelos da Meshy (plano gratuito, CC BY 4.0: dar crédito; lista em `08_creditos/meshy.md`). Eles vêm pesados (FBX de 40 a 200 MB, texturas grandes, todos com 1,90 m na maior medida). 30 deles já foram enxugados por `art/blender/emagrecer.py` (um modelo) e `art/blender/emagrecer_todos.ps1` (lista com tamanho real, triângulos e textura de cada um) e estão em `assets/props/` (rua, objetos, pedra_e_estatuas, personagens): 2 a 20 mil triângulos, texturas de 512 ou 1024, 17,7 MB no total. Ficaram de fora os 3 gigantes (Garage_Storage_Wall_Rack, Folded_Burlap_Cloth, Grand_Oak_Hotel_Housekeeping_Cart, de 3 a 5,5 milhões de triângulos): o Blender fica sem memória com 4 GB. Para esses, gerar de novo com menos polígonos na própria Meshy.
 
 ## Próximos passos combinados
-1. **Personagens realistas**: imagem para 3D (Tripo, Meshy, Rodin) a partir das referências do autor (já existe a da Élodie, em T-pose). Depois Mixamo para o esqueleto e as animações, e integração no Godot.
-2. **Texturas fotográficas** (Poly Haven, ambientCG) no lugar das procedurais do apartamento, com mapas de normal e rugosidade.
-3. **Iluminação e renderizador** de maior qualidade.
-4. **Pasta de assets no computador do autor**: `Foix Noir/` na Área de Trabalho, com as subpastas
-   `01_referencias, 02_personagens, 03_animacoes, 04_texturas, 05_sons, 06_musica, 07_fontes, 08_creditos`.
-5. **Sons** (Freesound, CC0): chuva no vidro, chuva aberta, trovão, sirene, salto alto em madeira e em mármore, elevador, cidade à noite, sussurro. Também um jazz noir com trompete.
+1. **Personagens modulares no estilo noir**: um esqueleto único (compatível com Mixamo), com cabeças, corpos, cabelos, roupas e acessórios trocáveis, tom de pele ajustável e expressões por blend shapes na cabeça. Cabeça e corpo separados, com encaixe padronizado no pescoço. Leves, para rodar na HD 4000.
+2. **Iluminação noir** no Compatibility: sombras duras, contraluz, chuva e penumbra. É a luz que carrega a atmosfera.
+3. **Texturas gratuitas** (Poly Haven, ambientCG, CC0) no lugar das procedurais do apartamento, em resolução moderada.
+4. **Sons** (Freesound, CC0): chuva no vidro, chuva aberta, trovão, sirene, salto alto em madeira e em mármore, elevador, cidade à noite, sussurro. Também um jazz noir com trompete.
+
+## Complementos do Godot (addons/, instalados em 03/12/2026)
+Baixados da Asset Library oficial (links da API do site), ligados em `project.godot` (seções `[autoload]` e `[editor_plugins]`). Carregam sem erro no editor e no jogo. Ao abrir o editor com eles, o Godot oficializou o projeto como 4.7 em `project.godot`.
+- **Dialogue Manager 3** (nathanhoad, v3.10.4, MIT): **em uso**. Toda a narração da Cena 1 está em `data/dialogos/cena01.dialogue` (37 trechos: abertura, zonas, cada ação, crise, linhagens, pulo, final). Cada fala tem `[ID:CHAVE]` da tabela `textos.csv`, então as traduções continuam vindo de lá; o inglês no arquivo é só para leitura. Condições no arquivo chamam `tem("flag")` e `pistas()` de `cena01.gd`. O jogo pega as falas com `falar("trecho", depois)` e mostra na mesma caixa de texto de antes. Os menus de ação (com custo em segundos) e a escolha cronometrada da crise continuam no código. O arquivo foi gerado por `tools/gerar_dialogo_cena01.ps1`; depois de editar o `.dialogue` à mão, não rodar o gerador de novo. Fala nova: criar a chave no CSV (4 idiomas) e a linha com `[ID:...]` no `.dialogue`.
+- **Phantom Camera** (ramokz, v0.12.1.1, MIT): **em uso**. Há uma só `Camera3D` no jogo, com um `PhantomCameraHost` dentro (criados em `cena01.gd`). Duas posições de câmera (`PhantomCamera3D`): `player.cam`, atrás da Clara no braço de mola (prioridade 10, volta em 0,7 s), e `view_cam`, dos closes e cenas (prioridade 0, sobe para 20 em `_view`; desliza em 0,9 s, seno). A Clara só some quando a câmera chega ao close. `_view(pos, alvo, false)` corta seco (usado pelas fotos de `tools/captura_luz.gd`). Ideias: closes em conversa, câmera mudando de ângulo por cômodo, tremor nos sustos.
+- Para luz, nenhum complemento serve bem no modo Compatibility: o caminho é a luz assada do próprio Godot (LightmapGI).
 
 ## Ferramentas
 - Godot 4.4.1 (padrão, não .NET). Exportação web: preset "Web" em `export_presets.cfg`, sem threads.
 - Blender 4.2: `blender -b -P art/blender/apartamento.py` regenera o apartamento.
-- Teclas de depuração (só na versão de teste): F1 a F6 teletransportam entre os cômodos, F7 zera o tempo, F8 vai para o final.
+- Blender 5.2 não traz o Pillow, que `texturas.py` usa. Sem ele, `apartamento.py` reaproveita as texturas já extraídas em `assets/models/apartamento_*.jpg`. Depois de gerar o `.glb`, se o Godot reclamar de textura antiga, apague `.godot/imported/apartamento.glb-*` e importe de novo.
+- Teclas de depuração (só na versão de teste): F1 a F6 teletransportam (suíte, sala, escritório, hall, sacada, corredor do prédio), F7 zera o tempo, F8 vai para o final, **F9 alterna entre a luz noir (padrão) e a antiga**, **F10 liga e desliga o filtro de cinema** (`shaders/filme.gdshader`: granulado, vinheta, aberração de lente e pretos "lavados").
+- Fotos de comparação da luz: `Godot --path . -s tools/captura_luz.gd -- <pasta>` gera `antigo_*.png`, `noir_*.png` e `filme_*.png` (noir com filtro) nos mesmos ângulos.
+- No notebook está instalado o **Godot 4.7.2** (Área de Trabalho, pasta `Godot4`), não o 4.4.1. Ao rodar, ele reescreve os arquivos `.import` e as `.translation`. Desde a mudança de planta (textos novos e modelo novo), esses arquivos já estão no formato do 4.7. Na prática, o projeto passou a ser 4.7; falta só oficializar em `project.godot`.

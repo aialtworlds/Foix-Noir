@@ -3,3 +3,26 @@ build/
 *.tmp
 art/blender/_texturas/
 __pycache__/
+
+# Material bruto (downloads da Meshy/Tripo etc., até 200 MB por arquivo): fica só no computador.
+# Do Git vão só a estrutura das pastas (.gdignore), os créditos e a referência da Clara.
+# O que o jogo usa, já enxugado, fica em assets/.
+/01_referencias/*
+!/01_referencias/.gdignore
+/02_personagens/*
+!/02_personagens/.gdignore
+!/02_personagens/Clara/
+/02_personagens/Clara/*
+!/02_personagens/Clara/referencia_v1.png
+/03_animacoes/*
+!/03_animacoes/.gdignore
+/04_texturas/*
+!/04_texturas/.gdignore
+/05_sons/*
+!/05_sons/.gdignore
+/06_musica/*
+!/06_musica/.gdignore
+/07_fontes/*
+!/07_fontes/.gdignore
+/09_cenario/*
+!/09_cenario/.gdignore
