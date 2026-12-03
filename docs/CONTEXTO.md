@@ -1,6 +1,6 @@
 # Foix Noir: contexto para continuar o trabalho
 
-Leia este arquivo primeiro. Ele resume tudo o que foi decidido nas conversas com o autor.
+Leia este arquivo primeiro. Ele resume tudo o que foi decidido nas conversas com o autor. **Resumo das decisões mais recentes (Vagon, engine, arquitetura, Cena 1): `docs/ultimas-decisoes.md`.**
 
 ## Como trabalhar com o autor
 - Conversa em **português**. Os textos do jogo nascem em **inglês** (original) e vão para a tabela com PT-BR, ES e FR (`data/i18n/textos.csv`). Nunca escrever texto de jogo direto em português no código.
