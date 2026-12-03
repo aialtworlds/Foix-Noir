@@ -94,36 +94,159 @@ def mat(name, rgb=(0.5, 0.5, 0.5), rough=0.6, metal=0.0, tex=None, emit=0.0, alp
     return m
 
 
-M = {
-    "piso_suite": mat("PisoSuite", tex=TEX["piso_suite"], rough=0.45),
-    "piso_sala": mat("PisoSala", tex=TEX["piso_sala"], rough=0.4),
-    "piso_escritorio": mat("PisoEscritorio", tex=TEX["piso_escritorio"], rough=0.5),
-    "piso_hall": mat("PisoHall", tex=TEX["piso_hall"], rough=0.15),
-    "piso_banho": mat("PisoBanho", tex=TEX["piso_banho"], rough=0.25),
-    "piso_sacada": mat("PisoSacada", tex=TEX["piso_sacada"], rough=0.1),
+# ---------------------------------------------------------------- texturas reais (AmbientCG, CC0)
+# Baixadas em 04_texturas/AmbientCG/<ID>/ (1K, JPG): cor, relevo (NormalGL) e aspereza.
+# As paredes usam um reboco tingido com a cor média da textura antiga de cada cômodo, para manter
+# o clima de cada ambiente. Sem a pasta (computador novo), cai nas texturas procedurais antigas.
+ACG = os.path.join(RAIZ, "04_texturas", "AmbientCG")
+SAIDA_TEX = os.path.join(AQUI, "_texturas")
+
+
+def _acg(acg_id, mapa):
+    f = os.path.join(ACG, acg_id, "%s_1K-JPG_%s.jpg" % (acg_id, mapa))
+    return f if os.path.exists(f) else None
+
+
+def _cor_media(caminho):
+    img = bpy.data.images.load(caminho)
+    import numpy as np
+    px = np.array(img.pixels[:]).reshape(-1, 4)[:, :3]
+    m = px.mean(axis=0)
+    bpy.data.images.remove(img)
+    return m
+
+
+def _tingir(acg_id, cor, nome):
+    """Cópia da textura de cor com o brilho médio levado para 'cor' (valores sRGB 0..1)."""
+    import numpy as np
+    img = bpy.data.images.load(_acg(acg_id, "Color"))
+    w, h = img.size
+    px = np.array(img.pixels[:]).reshape(-1, 4)
+    lum = px[:, :3].mean()
+    px[:, :3] = np.clip(px[:, :3] / max(lum, 1e-3) * np.array(cor) * 0.9 + np.array(cor) * 0.1, 0, 1)
+    out = bpy.data.images.new(nome, w, h)
+    out.pixels = px.ravel()
+    os.makedirs(SAIDA_TEX, exist_ok=True)
+    out.filepath_raw = os.path.join(SAIDA_TEX, nome + ".jpg")
+    out.file_format = "JPEG"
+    out.save()
+    bpy.data.images.remove(img)
+    bpy.data.images.remove(out)
+    return os.path.join(SAIDA_TEX, nome + ".jpg")
+
+
+def pbr(nome, acg_id, cor=None, rough=None, relevo=1.0, reserva=None, escala=1.0, sheen=0.0):
+    """Material com textura real: cor (tingida se 'cor'), relevo e aspereza.
+    rough: multiplica a aspereza do mapa (menos = mais brilho).
+    escala: repete a textura mais vezes (tecido e couro têm trama fina; os objetos usam
+    o mesmo mapeamento de 2 m dos pisos). Vai para o glTF como KHR_texture_transform."""
+    if _acg(acg_id, "Color") is None:
+        return reserva
+    m = bpy.data.materials.new(nome)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    if sheen:
+        b.inputs["Sheen Weight"].default_value = sheen
+    mapa = None
+    if abs(escala - 1.0) > 1e-3:
+        uv = nt.nodes.new("ShaderNodeTexCoord")
+        mapa = nt.nodes.new("ShaderNodeMapping")
+        mapa.inputs["Scale"].default_value = (escala, escala, 1.0)
+        nt.links.new(uv.outputs["UV"], mapa.inputs["Vector"])
+
+    def img_node(caminho, dados=False):
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(caminho)
+        if dados:
+            t.image.colorspace_settings.name = "Non-Color"
+        if mapa is not None:
+            nt.links.new(mapa.outputs["Vector"], t.inputs["Vector"])
+        return t
+
+    tc = img_node(_tingir(acg_id, cor, nome) if cor is not None else _acg(acg_id, "Color"))
+    nt.links.new(tc.outputs["Color"], b.inputs["Base Color"])
+    f = _acg(acg_id, "Roughness")
+    if f:
+        tr = img_node(f, True)
+        tr.image.scale(512, 512)   # aspereza não precisa de 1K
+        tr.image.pack()
+        if rough is not None and abs(rough - 1.0) > 1e-3:
+            mm = nt.nodes.new("ShaderNodeMath")
+            mm.operation = "MULTIPLY"
+            mm.inputs[1].default_value = rough
+            nt.links.new(tr.outputs["Color"], mm.inputs[0])
+            nt.links.new(mm.outputs[0], b.inputs["Roughness"])
+        else:
+            nt.links.new(tr.outputs["Color"], b.inputs["Roughness"])
+    f = _acg(acg_id, "NormalGL")
+    if f and relevo > 0:
+        tn = img_node(f, True)
+        tn.image.scale(512, 512)   # relevo em 512: de longe não se nota, e o arquivo fica bem menor
+        tn.image.pack()
+        nm = nt.nodes.new("ShaderNodeNormalMap")
+        nm.inputs["Strength"].default_value = relevo
+        nt.links.new(tn.outputs["Color"], nm.inputs["Color"])
+        nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
+    _MATS[nome] = m
+    return m
+
+
+def _lin2srgb(c):
+    return tuple(x ** (1 / 2.2) for x in c)
+
+
+ANTIGOS = {
     "suite": mat("ParedeSuite", tex=TEX["parede_suite"], rough=0.85),
     "sala": mat("ParedeSala", tex=TEX["parede_sala"], rough=0.9),
     "escritorio": mat("ParedeEscritorio", tex=TEX["parede_escritorio"], rough=0.55),
     "hall": mat("ParedeHall", tex=TEX["parede_hall"], rough=0.25),
-    "banho": mat("ParedeBanho", tex=TEX["parede_banho"], rough=0.2),
     "ext": mat("ParedeExterna", tex=TEX["parede_ext"], rough=0.9),
-    "piso_corredor": mat("CarpeteCorredor", (0.11, 0.035, 0.035), 0.95),
     "corredor": mat("ParedeCorredor", (0.3, 0.27, 0.22), 0.8),
-    "teto": mat("Teto", tex=TEX["teto"], rough=0.95),
 }
-MADEIRA = mat("MadeiraEscura", (0.05, 0.025, 0.015), 0.35)
-MADEIRA_CLARA = mat("Teca", (0.22, 0.12, 0.06), 0.6)
+M = {
+    "piso_suite": pbr("PisoSuiteACG", "WoodFloor064", rough=0.8, reserva=mat("PisoSuite", tex=TEX["piso_suite"], rough=0.45)),
+    "piso_sala": pbr("PisoSalaACG", "WoodFloor051", cor=(0.30, 0.16, 0.09), rough=0.8, reserva=mat("PisoSala", tex=TEX["piso_sala"], rough=0.4)),
+    "piso_escritorio": pbr("PisoEscritorioACG", "WoodFloor043", reserva=mat("PisoEscritorio", tex=TEX["piso_escritorio"], rough=0.5)),
+    "piso_hall": pbr("PisoHallACG", "Tiles074", rough=0.6, reserva=mat("PisoHall", tex=TEX["piso_hall"], rough=0.15)),
+    "piso_banho": pbr("PisoBanhoACG", "Tiles138", reserva=mat("PisoBanho", tex=TEX["piso_banho"], rough=0.25)),
+    "piso_sacada": pbr("PisoSacadaACG", "Tiles141", reserva=mat("PisoSacada", tex=TEX["piso_sacada"], rough=0.1)),
+    "piso_corredor": pbr("CarpeteCorredorACG", "Carpet015", cor=(0.38, 0.09, 0.09), reserva=mat("CarpeteCorredor", (0.11, 0.035, 0.035), 0.95)),
+    "banho": pbr("ParedeBanhoACG", "Tiles107", cor=(0.6, 0.6, 0.56), reserva=mat("ParedeBanho", tex=TEX["parede_banho"], rough=0.2)),
+    "teto": pbr("TetoACG", "Plaster007", cor=(0.36, 0.34, 0.32), relevo=0.5, reserva=mat("Teto", tex=TEX["teto"], rough=0.95)),
+}
+# paredes: reboco tingido com a cor de cada cômodo (a cor média da textura antiga)
+for chave, base in (("suite", "Plaster001"), ("sala", "Plaster001"), ("escritorio", "Plaster001"),
+                    ("hall", "Plaster001"), ("ext", "Concrete034"), ("corredor", "Plaster001")):
+    antigo = ANTIGOS[chave]
+    if chave == "corredor":
+        cor = _lin2srgb((0.3, 0.27, 0.22))
+    else:
+        cor = tuple(_cor_media(TEX["parede_" + chave]))
+    M[chave] = pbr("Parede%sACG" % chave.capitalize(), base, cor=cor, relevo=0.7, reserva=antigo)
+    print("parede", chave, "cor", tuple(round(c, 2) for c in cor))
+# móveis: texturas reais tingidas com a cor que cada material já tinha (escala = repetição)
+MADEIRA = pbr("MadeiraEscuraACG", "Wood051", cor=_lin2srgb((0.05, 0.025, 0.015)), rough=0.6, escala=2.0,
+              reserva=mat("MadeiraEscura", (0.05, 0.025, 0.015), 0.35))
+MADEIRA_CLARA = pbr("TecaACG", "Wood049", cor=_lin2srgb((0.22, 0.12, 0.06)), escala=2.0,
+                    reserva=mat("Teca", (0.22, 0.12, 0.06), 0.6))
 RODAPE = mat("Rodape", (0.035, 0.03, 0.03), 0.4)
 LATAO = mat("Latao", (0.8, 0.55, 0.25), 0.25, 1.0)
 CROMO = mat("Cromo", (0.85, 0.85, 0.88), 0.08, 1.0)
 ACO = mat("Aco", tex=TEX["aco"], rough=0.3, metal=1.0)
 PRETO = mat("PretoFosco", (0.015, 0.015, 0.015), 0.5)
-COURO = mat("Couro", (0.06, 0.025, 0.018), 0.4)
-VELUDO = mat("Veludo", (0.16, 0.025, 0.045), 0.85, sheen=1.0)
-VELUDO_VERDE = mat("VeludoVerde", (0.03, 0.08, 0.06), 0.85, sheen=1.0)
-LINHO = mat("Linho", (0.78, 0.75, 0.72), 0.85, sheen=0.4)
-MARMORE = mat("MarmoreTampo", tex=TEX["piso_hall"], rough=0.12)
-MARMORE_NEGRO = mat("MarmoreNegro", (0.02, 0.02, 0.025), 0.08)
+COURO = pbr("CouroACG", "Leather030", cor=_lin2srgb((0.06, 0.025, 0.018)), rough=0.7, escala=6.0,
+            reserva=mat("Couro", (0.06, 0.025, 0.018), 0.4))
+VELUDO = pbr("VeludoACG", "Fabric030", cor=_lin2srgb((0.16, 0.025, 0.045)), escala=8.0, sheen=1.0, relevo=0.8,
+             reserva=mat("Veludo", (0.16, 0.025, 0.045), 0.85, sheen=1.0))
+VELUDO_VERDE = pbr("VeludoVerdeACG", "Fabric030", cor=_lin2srgb((0.03, 0.08, 0.06)), escala=8.0, sheen=1.0, relevo=0.8,
+                   reserva=mat("VeludoVerde", (0.03, 0.08, 0.06), 0.85, sheen=1.0))
+LINHO = pbr("LinhoACG", "Fabric036", cor=_lin2srgb((0.78, 0.75, 0.72)), escala=6.0, sheen=0.4, relevo=0.6,
+            reserva=mat("Linho", (0.78, 0.75, 0.72), 0.85, sheen=0.4))
+MARMORE = pbr("MarmoreTampoACG", "Marble012", rough=0.5, relevo=0.4,
+              reserva=mat("MarmoreTampo", tex=TEX["piso_hall"], rough=0.12))
+MARMORE_NEGRO = pbr("MarmoreNegroACG", "Marble006", rough=0.5, relevo=0.4,
+                    reserva=mat("MarmoreNegro", (0.02, 0.02, 0.025), 0.08))
 LOUCA = mat("Louca", (0.9, 0.9, 0.88), 0.12)
 VIDRO = mat("Vidro", (0.7, 0.78, 0.85), 0.03, alpha=0.18)
 VIDRO_GARRAFA = mat("VidroGarrafa", (0.12, 0.25, 0.1), 0.05, alpha=0.75)
