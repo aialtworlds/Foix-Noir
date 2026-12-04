@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://udnqeg33nue5"
-path="res://.godot/imported/apartamento_abstrato_2.jpg-2c92306c6c1afc7962a54a0f1b37715a.ctex"
+path.s3tc="res://.godot/imported/apartamento_abstrato_2.jpg-2c92306c6c1afc7962a54a0f1b37715a.s3tc.ctex"
+path.etc2="res://.godot/imported/apartamento_abstrato_2.jpg-2c92306c6c1afc7962a54a0f1b37715a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "af88c70b4e836fabe6906983e258e8c6"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/apartamento_abstrato_2.jpg"
-dest_files=["res://.godot/imported/apartamento_abstrato_2.jpg-2c92306c6c1afc7962a54a0f1b37715a.ctex"]
+dest_files=["res://.godot/imported/apartamento_abstrato_2.jpg-2c92306c6c1afc7962a54a0f1b37715a.s3tc.ctex", "res://.godot/imported/apartamento_abstrato_2.jpg-2c92306c6c1afc7962a54a0f1b37715a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

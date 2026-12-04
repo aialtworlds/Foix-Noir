@@ -27,6 +27,7 @@ var qte_bar: ProgressBar
 var end_panel: PanelContainer
 var end_txt: RichTextLabel
 var stat_box: VBoxContainer
+var inv_lbl: Label              # inventário discreto ("Levando: bolsa · taça")
 var stat_bars := {}
 var stat_labels := {}
 var again_btn: Button
@@ -62,6 +63,13 @@ func _ready() -> void:
 	stat_box = VBoxContainer.new()
 	_anchor(stat_box, 0, 0, 0, 0, 18, 16, 300, 110)
 	root.add_child(stat_box)
+
+	# o que a Clara carrega: uma linha discreta sob os medidores (some quando ela não leva nada)
+	inv_lbl = _label(14, DIM)
+	inv_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_anchor(inv_lbl, 0, 0, 0, 0, 18, 104, 420, 150)
+	inv_lbl.visible = false
+	root.add_child(inv_lbl)
 
 	timer_lbl = _label(40, INK)   # (não aparece mais: o tempo é a barra abaixo)
 	timer_lbl.visible = false
@@ -356,6 +364,12 @@ func set_stat(stat_name: String, v: float, maxv: float, col: Color) -> void:
 		stat_bars[stat_name] = b
 	stat_labels[stat_name].text = tr(stat_name)
 	stat_bars[stat_name].value = v / maxv * 100.0
+
+
+## Mostra o que a Clara carrega. nomes = textos já traduzidos; vazio esconde a linha.
+func set_inventario(nomes: Array) -> void:
+	inv_lbl.visible = not nomes.is_empty()
+	inv_lbl.text = tr("UI_CARRY") + "  " + "  ·  ".join(PackedStringArray(nomes))
 
 
 func prompt(text: String) -> void:

@@ -48,12 +48,8 @@ Down below, Baton Rouge glows like a wound that won't close. [ID:ZONE_SACADA_2]
 His wallet says Julian Thibodeaux. His business card says "collector." Early forties, tie loosened like a man expecting a long night. [ID:EXAM_1]
 Two marks on his neck. Small, clean, precise. Nobody dies like this by accident. [ID:EXAM_2]
 The worst part is I know exactly what they are. [ID:EXAM_3]
-=> END
-
-~ beber
-I tell myself it's just to understand. A lie. [ID:DRINK_1]
-His blood is cold and thick, and it's still the best thing I've ever tasted. That I can remember, anyway. [ID:DRINK_2]
-When I stop, my hands are steady for the first time tonight. I hate that. [ID:DRINK_3]
+No blood. Not on him, not in him. The marks on his neck are dry, the veins flat, as if someone drained him to the last drop. [ID:EXAM_4]
+And his skin is wrong. Gray, papery, cold in a way that takes time. This man didn't die tonight. He looks like he's been dead for months. [ID:EXAM_5]
 => END
 
 ~ esconder
@@ -182,6 +178,48 @@ if tem("bolsa")
 	Into the purse it goes. [ID:GLASS_BAG]
 else
 	I tuck it into my dress. Elegance is for people with time. [ID:GLASS_NOBAG]
+=> END
+
+~ lavar_taca
+Hot water, soap, my lipstick spiraling down the drain. [ID:WASH_1]
+I put the glass back on the rack. Clean. Cleaner than me. [ID:WASH_2]
+=> END
+
+~ digitais
+Doorknobs, the table, the bar, every glass I might have touched. I wipe away a night I don't remember. [ID:PRINTS_1]
+The bleach smells like a hospital. Like the end of something. [ID:PRINTS_2]
+=> END
+
+~ convite_levar
+Into my dress it goes. Whoever invited me knows who I am. [ID:INV_TAKE]
+=> END
+
+~ quadro_levar
+The letter opener slides under the canvas as if it were made for this. Maybe it was. [ID:PAINT_TAKE_1]
+I roll myself up and take myself with me. The frame stays, empty, like a question. [ID:PAINT_TAKE_2]
+=> END
+
+~ formatar
+Format disk. Are you sure? I've never been less sure of anything. Yes. [ID:FORMAT_1]
+The bar crawls across the screen. Every percent is a piece of Julian's life, and of mine, going dark for good. [ID:FORMAT_2]
+=> END
+
+~ abridor
+A silver letter opener. Too sharp to be only for letters. [ID:OPENER_1]
+=> END
+
+~ geladeira
+Behind the wine and the lemons, a blood bag. O negative. A hospital label with the name scratched off. [ID:FRIDGE_1]
+Julian kept blood in his kitchen like milk. What kind of man does that? What kind of woman is relieved to see it? [ID:FRIDGE_2]
+=> END
+
+~ sangue
+It comes with me. Cold against my ribs, like a promise I'll keep later. [ID:BLOOD_TAKE]
+=> END
+
+~ carrinho
+Gloves, bleach, rags. The night maid left her cart by the neighbor's door. [ID:CART_1]
+Someone up there is looking out for me. Or setting me up. [ID:CART_2]
 => END
 
 ~ r_janos

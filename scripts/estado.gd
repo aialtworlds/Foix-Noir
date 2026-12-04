@@ -53,6 +53,10 @@ func pegar(item: String) -> void:
 		inventario.append(item)
 
 
+func largar(item: String) -> void:
+	inventario.erase(item)
+
+
 func carrega(item: String) -> bool:
 	return inventario.has(item)
 

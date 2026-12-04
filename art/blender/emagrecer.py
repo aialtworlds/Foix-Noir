@@ -42,11 +42,27 @@ bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 me = o.data
 me.calc_loop_triangles()
 antes = len(me.loop_triangles)
+# Repete: em modelos de milhões de triângulos uma passada só às vezes para longe do alvo
+# (as costuras de UV travam o corte). Cada passada tenta de novo com o que sobrou.
+atual = antes
 if antes > TRIS * 1.1:
+    # A Meshy às vezes manda os triângulos soltos (pontas repetidas); costurar antes
+    # deixa o Decimate trabalhar.
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.remove_doubles(threshold=0.0001)
+    bpy.ops.object.mode_set(mode="OBJECT")
+for _ in range(4):
+    if atual <= TRIS * 1.1:
+        break
     d = o.modifiers.new("menos", "DECIMATE")
-    d.ratio = max(TRIS / antes, 0.0005)
+    d.ratio = max(TRIS / atual, 0.0005)
     d.use_collapse_triangulate = True
     bpy.ops.object.modifier_apply(modifier=d.name)
+    me.calc_loop_triangles()
+    if len(me.loop_triangles) >= atual * 0.95:
+        break
+    atual = len(me.loop_triangles)
 me.calc_loop_triangles()
 depois = len(me.loop_triangles)
 for p in me.polygons:

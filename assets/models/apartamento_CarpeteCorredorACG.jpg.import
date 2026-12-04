@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cktin1lre6lbs"
-path="res://.godot/imported/apartamento_CarpeteCorredorACG.jpg-b50b60e59d2803c91ea09209868059c5.ctex"
+path.s3tc="res://.godot/imported/apartamento_CarpeteCorredorACG.jpg-b50b60e59d2803c91ea09209868059c5.s3tc.ctex"
+path.etc2="res://.godot/imported/apartamento_CarpeteCorredorACG.jpg-b50b60e59d2803c91ea09209868059c5.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "362dc5a89f8915150b4cddc9d8e5ae58"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/apartamento_CarpeteCorredorACG.jpg"
-dest_files=["res://.godot/imported/apartamento_CarpeteCorredorACG.jpg-b50b60e59d2803c91ea09209868059c5.ctex"]
+dest_files=["res://.godot/imported/apartamento_CarpeteCorredorACG.jpg-b50b60e59d2803c91ea09209868059c5.s3tc.ctex", "res://.godot/imported/apartamento_CarpeteCorredorACG.jpg-b50b60e59d2803c91ea09209868059c5.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

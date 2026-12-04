@@ -1,0 +1,7 @@
+# Fim de linha igual em todas as máquinas (notebook e Vagon): sempre LF, que é o que o Godot
+# grava. Sem isto, o Git do Windows marca centenas de arquivos como "alterados" só porque o
+# Godot regravou o fim das linhas.
+* text=auto eol=lf
+
+# A tabela de traduções fica exatamente como está (tem fins de linha misturados).
+*.csv -text

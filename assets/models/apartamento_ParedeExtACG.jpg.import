@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dprnerf36mo75"
-path="res://.godot/imported/apartamento_ParedeExtACG.jpg-4df146f6569e70b2fd9fe6f8b749202d.ctex"
+path.s3tc="res://.godot/imported/apartamento_ParedeExtACG.jpg-4df146f6569e70b2fd9fe6f8b749202d.s3tc.ctex"
+path.etc2="res://.godot/imported/apartamento_ParedeExtACG.jpg-4df146f6569e70b2fd9fe6f8b749202d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "35a8fc482c13977afc64f9a1dc38d625"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/apartamento_ParedeExtACG.jpg"
-dest_files=["res://.godot/imported/apartamento_ParedeExtACG.jpg-4df146f6569e70b2fd9fe6f8b749202d.ctex"]
+dest_files=["res://.godot/imported/apartamento_ParedeExtACG.jpg-4df146f6569e70b2fd9fe6f8b749202d.s3tc.ctex", "res://.godot/imported/apartamento_ParedeExtACG.jpg-4df146f6569e70b2fd9fe6f8b749202d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

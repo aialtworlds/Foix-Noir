@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2365y75e0ndj"
-path="res://.godot/imported/apartamento_WoodFloor064_1K-JPG_Color.jpg-e8f719bbd73b8cf9c5139b8ba902389f.ctex"
+path.s3tc="res://.godot/imported/apartamento_WoodFloor064_1K-JPG_Color.jpg-e8f719bbd73b8cf9c5139b8ba902389f.s3tc.ctex"
+path.etc2="res://.godot/imported/apartamento_WoodFloor064_1K-JPG_Color.jpg-e8f719bbd73b8cf9c5139b8ba902389f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fae192750307cb16af266f62a85a7b4c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/apartamento_WoodFloor064_1K-JPG_Color.jpg"
-dest_files=["res://.godot/imported/apartamento_WoodFloor064_1K-JPG_Color.jpg-e8f719bbd73b8cf9c5139b8ba902389f.ctex"]
+dest_files=["res://.godot/imported/apartamento_WoodFloor064_1K-JPG_Color.jpg-e8f719bbd73b8cf9c5139b8ba902389f.s3tc.ctex", "res://.godot/imported/apartamento_WoodFloor064_1K-JPG_Color.jpg-e8f719bbd73b8cf9c5139b8ba902389f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

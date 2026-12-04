@@ -1,0 +1,111 @@
+[gd_scene format=3 uid="uid://k46lyqw1u6jl"]
+
+[ext_resource type="PackedScene" uid="uid://dl4wdedabdf5" path="res://assets/models/apartamento.glb" id="1_lw21w"]
+[ext_resource type="LightmapGIData" uid="uid://ddk65imiuhgnl" path="res://scenes/cena01_luz.lmbake" id="2_mfba7"]
+
+[node name="Cena01Luz" type="Node3D" unique_id=1231616910]
+
+[node name="Apartamento" parent="." unique_id=1115000738 instance=ExtResource("1_lw21w")]
+
+[node name="LightmapGI" type="LightmapGI" parent="." unique_id=2031343980]
+quality = 2
+interior = true
+environment_mode = 3
+environment_custom_color = Color(0.25, 0.3, 0.45, 1)
+environment_custom_energy = 0.15
+light_data = ExtResource("2_mfba7")
+
+[node name="Luzes" type="Node3D" parent="." unique_id=1231108304]
+
+[node name="_DirectionalLight3D_4" type="DirectionalLight3D" parent="Luzes" unique_id=1169827437]
+light_color = Color(0.62, 0.72, 1, 1)
+light_energy = 1.5
+shadow_enabled = true
+directional_shadow_max_distance = 30.0
+
+[node name="_OmniLight3D_5" type="OmniLight3D" parent="Luzes" unique_id=299888345]
+light_color = Color(1, 0.68, 0.42, 1)
+light_energy = 1.5
+shadow_enabled = true
+omni_range = 5.5
+
+[node name="_OmniLight3D_7" type="OmniLight3D" parent="Luzes" unique_id=2090247672]
+light_color = Color(0.75, 0.85, 1, 1)
+light_energy = 0.3
+omni_range = 4.5
+
+[node name="_OmniLight3D_8" type="OmniLight3D" parent="Luzes" unique_id=987298361]
+light_color = Color(1, 0.7, 0.45, 1)
+light_energy = 1.6
+shadow_enabled = true
+omni_range = 7.5
+
+[node name="_OmniLight3D_9" type="OmniLight3D" parent="Luzes" unique_id=802080088]
+light_color = Color(1, 0.65, 0.4, 1)
+light_energy = 0.45
+omni_range = 6.0
+
+[node name="_OmniLight3D_10" type="OmniLight3D" parent="Luzes" unique_id=378609811]
+light_color = Color(0.9, 0.2, 0.5, 1)
+light_energy = 0.6
+omni_range = 4.0
+
+[node name="_OmniLight3D_11" type="OmniLight3D" parent="Luzes" unique_id=1339774193]
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 0.25
+omni_range = 7.0
+
+[node name="_OmniLight3D_12" type="OmniLight3D" parent="Luzes" unique_id=592565077]
+light_color = Color(1, 0.8, 0.6, 1)
+light_energy = 1.2
+omni_range = 2.6
+
+[node name="_OmniLight3D_13" type="OmniLight3D" parent="Luzes" unique_id=965840976]
+light_color = Color(0.95, 0.85, 0.5, 1)
+light_energy = 1.5
+shadow_enabled = true
+omni_range = 4.0
+
+[node name="_OmniLight3D_14" type="OmniLight3D" parent="Luzes" unique_id=643677317]
+light_color = Color(0.45, 0.6, 1, 1)
+light_energy = 0.8
+omni_range = 2.5
+
+[node name="_OmniLight3D_15" type="OmniLight3D" parent="Luzes" unique_id=52443149]
+light_color = Color(0.8, 0.85, 1, 1)
+light_energy = 0.12
+omni_range = 4.5
+
+[node name="_OmniLight3D_16" type="OmniLight3D" parent="Luzes" unique_id=1542905868]
+light_color = Color(0.8, 0.9, 1, 1)
+light_energy = 0.25
+omni_range = 6.0
+
+[node name="_OmniLight3D_17" type="OmniLight3D" parent="Luzes" unique_id=1893434573]
+light_color = Color(1, 0.75, 0.5, 1)
+light_energy = 0.8
+shadow_enabled = true
+omni_range = 3.5
+
+[node name="_OmniLight3D_18" type="OmniLight3D" parent="Luzes" unique_id=513759244]
+light_color = Color(0.8, 0.95, 0.85, 1)
+light_energy = 0.28
+shadow_enabled = true
+omni_range = 5.5
+
+[node name="_OmniLight3D_19" type="OmniLight3D" parent="Luzes" unique_id=1219557038]
+light_color = Color(0.8, 0.95, 0.85, 1)
+light_energy = 0.2
+omni_range = 5.5
+
+[node name="_SpotLight3D_172" type="SpotLight3D" parent="Luzes" unique_id=1400236774]
+light_color = Color(0.6, 0.7, 1, 1)
+light_energy = 10.0
+shadow_enabled = true
+spot_range = 12.0
+spot_angle = 22.0
+
+[node name="_OmniLight3D_176" type="OmniLight3D" parent="Luzes" unique_id=2023428832]
+light_color = Color(1, 0.15, 0.35, 1)
+light_energy = 2.2
+omni_range = 14.0

@@ -45,7 +45,8 @@ Detalhes em `docs/CONTEXTO.md`, seção "Interface".
   Ver `docs/arquitetura.md`.
 - **Separar o código em módulos antes de criar as ações novas.**
   - **Feito:** o `Estado` (`scripts/estado.gd`, autoload). É o "cérebro" que guarda atributos, marcas, provas, pistas, inventário e relações, e sabe salvar e carregar.
-  - **Falta separar:** objetos clicáveis (componente `Interagivel`), câmeras por cômodo, luz e chuva, e a abertura (Timeline).
+  - **Feito no Vagon (03/12/2026):** objetos clicáveis (`Interacoes`, `Interagivel`, `Acao`, `Porta`) e a atmosfera (`Ambiente`: luz, chuva, neon, sirenes, filtro). O jogo continua igual; há um teste automático, `tools/teste_cena01.gd`. Detalhes em `docs/arquitetura.md`.
+  - **Falta separar:** câmeras por cômodo e a abertura (Timeline).
 
 ## 5. Cena 1, "Despertar" (design completo em `docs/cena-01-escolhas.md`)
 - **Abertura de cinema:** voz da Clara; ela acorda ao lado do Julian e se levanta; só então o jogador assume.
@@ -63,6 +64,49 @@ Detalhes em `docs/CONTEXTO.md`, seção "Interface".
   - **Procurada:** rosto na câmera, digitais, taça.
   - **Quem ajuda:** a confiança do ex-cavaleiro e da Élodie.
   - **Pistas:** linhas de investigação sobre quem apagou a memória dela.
+
+### Feito no Vagon (03/12/2026, ainda não enviado ao GitHub quando escrito)
+- **Decisões da Cena 1 no jogo** (formas simples provisórias; textos nos 4 idiomas; teste automático cobre tudo):
+  - "beber" saiu; examinar o corpo revela que ele está sem sangue e parece morto há meses;
+  - taça: pegar (vai para o inventário) e, se quiser, levar até a **pia da cozinha** e lavar;
+  - computador: ver / apagar (a polícia recupera o rosto) / **formatar** (não recupera);
+  - **geladeira**: abrir revela a bolsa O−; levar = inventário (alimento para depois); deixar = prova **contra o Julian**;
+  - **abridor de cartas** na mesa do escritório; com ele, o quadro da Élodie sai da moldura (fica a moldura vazia);
+  - **carrinho de limpeza** no fim oeste do corredor; com o material, aparecem as **digitais** para limpar na sala;
+  - convite: ler ou levar (efeito ainda a definir);
+  - **inventário** discreto sob os medidores ("Levando: ...") e no resumo final ("Ela levou");
+  - resumo final separa as provas contra a Clara, o que falta na cena e o que aponta para o Julian; tudo fica em `Estado.provas` para os próximos capítulos.
+  - Propostas do Claude (o autor pode trocar): os tempos de cada ação, a pia como lugar de lavar, o carrinho no fim oeste, digitais só aparecem com o material.
+  - Ainda **não** feito: consumir a bolsa de sangue (a fome não desce mais nesta cena), roupa de cama/lavadora, arrastar ou enrolar o corpo, a janelinha que mostra o destino.
+- **Luz assada (teste):** `tools/montar_luz_assada.gd` monta `scenes/cena01_luz.tscn` (apartamento + LightmapGI + cópia das luzes noir); o cálculo foi feito no Vagon (3 min 48 s na T4) e o jogo já carrega o resultado (`cena01_luz.lmbake` + `.exr`, 3 MB). F11 liga e desliga. **Resultado: quase nenhuma diferença visível**, porque só a luz rebatida foi calculada (as luzes seguem ao vivo, para o F9 e o neon funcionarem). O próximo teste seria assar a luz direta também (modo "Estático"): sombras suaves e mais leve no notebook, mas a luz deixa de mudar ao vivo. Decisão do autor.
+  - Para recalcular: ligar o complemento `addons/_assar_luz` (aperta "Bake Lightmaps" sozinho) e abrir o editor com `--rendering-method forward_plus`. Só no Vagon.
+  - O `apartamento.glb.import` agora gera UV2 para luz assada (`light_baking=2`, texel 0,1): a primeira importação no notebook vai demorar mais.
+- **Os 3 gigantes da Meshy, emagrecidos** (em `assets/props/objetos/`, já abrem no Godot):
+  - carrinho de limpeza: de 5,5 milhões para 15 mil triângulos (1 MB). **Já está no jogo**, no lugar do carrinho de formas, no fim oeste do corredor; pano de juta: de 2,9 milhões para 4,5 mil (0,6 MB);
+  - prateleira de garagem: de 2,9 milhões para 15 mil (1,3 MB). Ela é feita de 20 mil cascas soltas e o `emagrecer.py` empacava em 85 mil. Para esses casos há o novo `art/blender/emagrecer_assando.py`: derrete o modelo numa casca só, reduz e "assa" a pintura do original num mapa novo pela placa. **Só no Vagon** (precisa de GPU e memória).
+  - o `emagrecer.py` agora repete o corte quando a primeira passada fica longe do alvo.
+  - O vestido não foi refeito: já estava leve (12 mil triângulos, feito no notebook) e é de um caminho de teste; a Clara usa o modelo inteiro da Tripo.
+- **Modelos da comunidade Meshy (03/12/2026, todos CC0, livres para jogo):** baixados pela conta com plano (a conta grátis aialtworlds não baixa da comunidade). Originais em `09_cenario/objetos/` e `09_cenario/rua/`; versões leves em `assets/props/`.
+  - **No jogo:** envelope lacrado (`Sealed_Letter`) sobre o convite; moldura de madeira dourada (`Weathered_Gilded_Frame`) no quadro da Élodie; adaga fina como abridor de cartas (`Letter_Opener`); letreiro "MOTEL" (`Midnight_Motel_Neon`, brilha com a própria pintura) e prédio de tijolo com escada de incêndio (`Abandoned_Brick_Tenement`) no vizinho visto da sacada.
+  - O convite e a moldura antigos estão fundidos na malha do apartamento: o modelo novo fica **por cima** (`_pecas_meshy` em `cena01.gd`). Para tirar os antigos de vez, apagar em `art/blender/apartamento.py` e reassar a luz.
+  - **Julian provisório:** "Man in White Suit" (CC0), homem rico de terno branco e gravata vinho, deitado de costas na cama (15 mil triângulos; original em `02_personagens/Julian_Provisorio/terno_branco/`). As duas marcas de mordida foram para o pescoço do modelo. **Riggado no Mixamo** (grátis, conta Adobe; 41 ossos `mixamorig:`, sem dedos; pose original de braços para baixo): `assets/personagens/julian_provisorio_rig.glb`, FBX em `02_personagens/Julian_Provisorio/julian_mixamo_rig.fbx`. Testado dobrando braço, perna e cabeça: deforma bem. Vem em pé e é girado no código (números fixos: com esqueleto, a caixa da malha não acompanha o giro).
+  - O detetive de terno escuro baixado antes ficou guardado em `02_personagens/Julian_Provisorio/` (rejeitado: não parece rico).
+- **Animações do Mixamo na Clara (04/12/2026):** 5 animações grátis, **ligadas às ações da Cena 1**:
+  - **Abertura:** depois da narração, ela está deitada de costas na cama ao lado do Julian, se senta (só a 1ª metade de `levantar`) e sai da cama pelo lado direito, olhando para ele (`player.acordar` em `_start`). A jogadora começa ali, em (11,65; 1,7), e não mais ao pé da cama.
+  - **examinar:** examinar o corpo e limpar digitais; ajoelhar rápido para pegar a bolsa (está no chão).
+  - **pegar** (alcança à altura de mesa/prateleira): taça, levar convite, levar quadro, abridor, bolsa de sangue, carrinho.
+  - **arrastar:** esconder o corpo (repete até a fala fechar).
+  - **abrir_porta:** só o empurrão inicial, ao abrir ou fechar qualquer porta (o resto da animação atravessa a porta).
+  - Em código: `player.acao(nome, velocidade, de, ate)`; na cena, `_anima(...)`. A ação para no fim, quando a fala fecha (`_close`) ou quando a jogadora anda.
+  - **Arrastar de verdade (ligado, 04/12/2026):** `scripts/arrasto.gd` leva a Clara até o pé da cama, ela agarra os tornozelos e arrasta de costas até a banheira (caminho contornando a cama e a porta aberta do banheiro). O corpo do Julian vira um boneco de pano (ragdoll: 14 PhysicalBone3D, juntas de cone, chão e cama numa camada só dele, a 64) e vem mole, arrastando pelo chão. Os pés vão às mãos dela por "mola" (velocidade a cada quadro), **não** por junta: PinJoint de pé de 1 kg numa mão sem massa explodia o boneco. Duas câmeras fixas (`marcos` no Arrasto): do quarto olhando a porta do banheiro (x < 9,7) e do canto do banheiro (x < 7,1). No fim escurece, o corpo vai deitado para a banheira e vem a fala. Limite conhecido: o boneco não bate em parede nem porta (só chão e cama), então os pés podem atravessar a folha da porta por um instante. `USAR_ARRASTO = false` em `cena01.gd` volta à versão simples.
+  - **Corpo do Julian:** ao escolher examinar ou esconder, a câmera sai do close do corpo para um plano mais aberto, do pé da cama, com os dois (`_plano_cama`). No esconder, o corpo só sai da cama quando a fala acaba (enquanto ela fala, está puxando). Conferido em foto com ela em 3 lugares diferentes ao redor da cama.
+  - **Limite:** nos outros closes (convite, quadro, geladeira) a câmera enquadra só o objeto e o gesto quase não aparece. A Clara volta a ficar visível durante o gesto, a não ser que a câmera do close esteja a menos de 60 cm dela.
+  - `levantar` (levanta do chão, deitada de costas), `examinar` (ajoelha e examina algo no chão), `pegar` (pega algo do chão com uma mão), `abrir_porta`, `arrastar` (agachada puxando algo pesado, sem sair do lugar; repete).
+  - Arquivos: FBX em `02_personagens/Clara/mixamo/animacoes/`; GLB do jogo `assets/personagens/clara_animacoes_mixamo.glb`, feito com `art/blender/juntar_anims_mixamo.py` (as instruções de como baixar estão no topo dele). Carregadas em `_animacoes_mixamo()` no `player.gd`.
+  - **Como passam para a Clara:** um mapa de ossos (`assets/personagens/mixamo_bonemap.tres`) nos `.import` do `clara.glb` e do GLB de animações. O Godot redireciona tudo na importação. **Efeito colateral:** os ossos da Clara passaram a ter os nomes padrão do Godot (`Hips`, `LeftUpperArm`...), não mais `mixamorig_...`. wait, walk e run continuam iguais (conferido em foto).
+  - **Lição:** baixar no **Y Bot, "With Skin"**. Duas tentativas falharam: com a própria Clara enviada ao Mixamo, ela saiu agachada (até a prévia do site mostra); e "Without Skin", o esqueleto vem com pose de descanso estragada e as rotações saem tortas. O FBX da Clara para o Mixamo (`02_personagens/Clara/mixamo/clara_para_mixamo.fbx`) ficou guardado, mas não precisa ser usado.
+  - **Taça (`Wine_Glass`) baixada mas não usada:** a taça do Blender tem a marca de batom (pista) e é de vidro; a da Meshy vem opaca.
+- **Faxina:** `.gitattributes` (fim de linha LF) e versões corrigidas no `CLAUDE.md` e no `CONTEXTO.md`.
 
 ## 6. Pendências com o autor
 - **Cena 1:**
@@ -85,4 +129,4 @@ Detalhes em `docs/CONTEXTO.md`, seção "Interface".
 - **Sem orçamento:** só recursos gratuitos.
 - **Explicações:** muito simples, com comparações do dia a dia.
 - **Commits:** só quando o autor pedir.
-- **Versões:** na prática, o projeto é Godot 4.7.2 e Blender 5.2. Alguns pontos do `CLAUDE.md` ainda dizem 4.4.1 e 4.2.
+- **Versões:** Godot 4.7.2 e Blender 5.2 (corrigido no `CLAUDE.md` e no `CONTEXTO.md`).

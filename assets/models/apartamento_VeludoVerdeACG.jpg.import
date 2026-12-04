@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b07vpvhiyvfht"
-path="res://.godot/imported/apartamento_VeludoVerdeACG.jpg-acf5290c22b3d8afeec4dcab91c1286f.ctex"
+path.s3tc="res://.godot/imported/apartamento_VeludoVerdeACG.jpg-acf5290c22b3d8afeec4dcab91c1286f.s3tc.ctex"
+path.etc2="res://.godot/imported/apartamento_VeludoVerdeACG.jpg-acf5290c22b3d8afeec4dcab91c1286f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "686e62a06f9c9447c3124ad7a9e71119"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/apartamento_VeludoVerdeACG.jpg"
-dest_files=["res://.godot/imported/apartamento_VeludoVerdeACG.jpg-acf5290c22b3d8afeec4dcab91c1286f.ctex"]
+dest_files=["res://.godot/imported/apartamento_VeludoVerdeACG.jpg-acf5290c22b3d8afeec4dcab91c1286f.s3tc.ctex", "res://.godot/imported/apartamento_VeludoVerdeACG.jpg-acf5290c22b3d8afeec4dcab91c1286f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

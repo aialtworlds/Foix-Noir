@@ -14,6 +14,8 @@ var model: Node3D        # gira para onde ela anda; o modelo da Clara fica dentr
 var fill: OmniLight3D
 var anim: AnimationPlayer
 var _anim_atual := ""
+var _especial := ""      # animação de ação (Mixamo) tocando agora: andar/parar não a substitui
+var _limite := 0.0       # se > 0, a ação para sozinha nesse ponto da animação (segundos)
 
 
 func _ready() -> void:
@@ -35,6 +37,7 @@ func _ready() -> void:
 	for nome in ["wait", "walk", "run"]:
 		if anim.has_animation(nome):
 			anim.get_animation(nome).loop_mode = Animation.LOOP_LINEAR
+	_animacoes_mixamo()
 	_tocar("wait")
 
 	spring = SpringArm3D.new()
@@ -59,6 +62,26 @@ func _ready() -> void:
 	cam.add_child(fill)
 
 
+## Animações grátis do Mixamo, baixadas no boneco padrão de lá (Y Bot) e passadas para o esqueleto
+## da Clara na importação (assets/personagens/mixamo_bonemap.tres nos dois .import; veja
+## docs/ultimas-decisoes.md). Ficam como "mixamo/<nome>":
+## levantar (sair da cama de costas), examinar (ajoelhada), pegar (do chão, uma mão),
+## abrir_porta, arrastar (puxar algo pesado, sem sair do lugar; repete).
+func _animacoes_mixamo() -> void:
+	var cena: PackedScene = load("res://assets/personagens/clara_animacoes_mixamo.glb")
+	if cena == null:
+		return
+	var tmp := cena.instantiate()
+	var ap: AnimationPlayer = tmp.find_children("*", "AnimationPlayer", true, false)[0]
+	var lib := AnimationLibrary.new()
+	for nome in ap.get_animation_list():
+		var a: Animation = ap.get_animation(nome).duplicate()
+		a.loop_mode = Animation.LOOP_LINEAR if nome == "arrastar" else Animation.LOOP_NONE
+		lib.add_animation(nome, a)
+	anim.add_animation_library("mixamo", lib)
+	tmp.free()
+
+
 func _physics_process(dt: float) -> void:
 	if not is_on_floor():
 		velocity.y -= 9.8 * dt
@@ -73,12 +96,62 @@ func _physics_process(dt: float) -> void:
 	var vel := RUN_SPEED if correndo else SPEED
 	velocity.x = dir.x * vel
 	velocity.z = dir.z * vel
+	if _especial != "":
+		# a ação acaba sozinha (fim ou limite) ou quando a jogadora volta a andar
+		# (as que repetem, como "arrastar", só param pelo limite, pela fala ou andando)
+		var repete := anim.current_animation != "" and anim.get_animation(anim.current_animation).loop_mode != Animation.LOOP_NONE
+		var fim: float = _limite if _limite > 0.0 else (INF if repete else anim.current_animation_length)
+		if dir.length() > 0.1 or anim.current_animation != _especial or anim.current_animation_position >= fim - 0.01:
+			parar_acao()
 	if dir.length() > 0.1:
 		model.rotation.y = lerp_angle(model.rotation.y, atan2(-dir.x, -dir.z), 10.0 * dt)
 		_tocar("run" if correndo else "walk")
-	else:
+	elif _especial == "":
 		_tocar("wait")
 	move_and_slide()
+
+
+## Toca uma animação de ação do Mixamo ("levantar", "examinar", "pegar", "abrir_porta",
+## "arrastar") ou uma das normais ("walk"), presa até parar_acao(). de/ate: trecho em
+## segundos da animação (ate = 0: até o fim).
+func acao(nome: String, velocidade := 1.0, de := 0.0, ate := 0.0) -> void:
+	var n := nome if anim != null and anim.has_animation(nome) else "mixamo/" + nome
+	if anim == null or not anim.has_animation(n):
+		return
+	_especial = n
+	_anim_atual = n
+	_limite = ate
+	anim.play(n, 0.25, velocidade)
+	if de > 0.0:
+		anim.seek(de, true)
+
+
+func parar_acao() -> void:
+	if _especial == "":
+		return
+	_especial = ""
+	_limite = 0.0
+	_tocar("wait")
+
+
+## Começo do jogo: deitada de costas na cama (na_cama = ponto do colchão sob o quadril),
+## ela se senta e sai da cama para onde está o corpo dela (CharacterBody), olhando para olhar_y.
+## Só o modelo vai para a cama; a câmera continua presa ao corpo.
+func acordar(na_cama: Vector3, olhar_y: float, depois := Callable()) -> void:
+	model.position = to_local(na_cama)
+	model.rotation.y = PI                 # cabeça para o travesseiro
+	acao("levantar", 1.0, 2.0)
+	_limite = 4.3                         # para quando ela já está sentada
+	await get_tree().create_timer(2.2).timeout
+	_especial = ""
+	_anim_atual = "wait"
+	anim.play("wait", 0.9)
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	tw.tween_property(model, "position", Vector3.ZERO, 1.0)
+	tw.tween_property(model, "rotation:y", olhar_y, 1.0)
+	await tw.finished
+	if depois.is_valid():
+		depois.call()
 
 
 func _tocar(nome: String) -> void:

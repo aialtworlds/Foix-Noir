@@ -35,7 +35,7 @@ func _run() -> void:
 	# estilo: [nome do arquivo, luz noir?, filtro de cinema?]
 	for estilo in [["antigo", false, false], ["noir", true, false], ["filme", true, true]]:
 		cena.set_look(estilo[1])
-		cena.film.visible = estilo[2]
+		cena.ambiente.film.visible = estilo[2]
 		for nome in VISTAS:
 			var v: Array = VISTAS[nome]
 			cena._view(v[0], v[1], false)
@@ -47,7 +47,7 @@ func _run() -> void:
 			print("salvo: ", arq)
 	# todas as portas abertas, vistas da sala (confere se giram para o lado certo)
 	for id in cena.doors:
-		cena.toggle_door(cena.doors[id], true)
+		cena.doors[id].alternar(true)
 	for nome in ["entrada", "suite_porta"]:
 		var v: Array = VISTAS[nome] if VISTAS.has(nome) else [Vector3(9.2, 1.7, 9.0), Vector3(9.2, 1.0, 5.5)]
 		cena._view(v[0], v[1], false)
